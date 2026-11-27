@@ -1,6 +1,19 @@
+# Ingest: API -> Kafka
 requests
-pymongo
+kafka-python
+python-dotenv
+
+# Processing: Spark (Structured Streaming + MLlib)
+pyspark
+
+# Storage: ClickHouse (Schreiben/Lesen aus Python)
+clickhouse-connect
+
+# Datenaufbereitung / simples ML (Decision Tree)
 pandas
 pyarrow
 scikit-learn
-matplotlib
+
+# Hinweis: Kafka, Spark, ClickHouse und Grafana laufen als Dienste
+# (docker-compose auf dem Cloud-Server), nicht ueber pip.
+# Grafana liest direkt aus ClickHouse, braucht kein Python.
