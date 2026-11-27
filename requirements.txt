@@ -1,0 +1,6 @@
+requests
+pymongo
+pandas
+pyarrow
+scikit-learn
+matplotlib
