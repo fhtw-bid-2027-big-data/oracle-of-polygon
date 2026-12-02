@@ -43,7 +43,7 @@ The public feed supplies a transaction hash. Several fills in the same transacti
 
 Persist each fetched page once under its request cursor, then advance the checkpoint. A retry of that cursor reuses or replaces that page. Assemble ordinals from the completed page sequence. On timeout, repeated cursor or incomplete pagination, mark the condition incomplete and resume or exclude it before publishing. A conflicting payload for the same final key requires investigation. Compare a real shared-hash example against the source before freezing, and document any ambiguity in upstream fill identity.
 
-The live trade producer emits the fields above. Spark also recognizes the optional settlement flag from the earlier fixture so those historical test rows are safely excluded. One normalized fixture trade is
+Write each frozen fill with the fields above. The current trade prototype prints page counts. Spark also recognizes the optional settlement flag from the earlier fixture. One normalized fixture trade is
 
 ```json
 {"record_id":"library:1","condition_id":"library","token_id":"202","wallet":"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","side":"BUY","price":0.30,"size":20,"trade_utc":"2026-11-23T12:00:00Z","transaction_hash":null}

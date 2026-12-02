@@ -4,13 +4,15 @@ Read [the rules and schedule](../IMPLEMENTATION.md) and [shared agent instructio
 
 ## To do
 
-- [x] Verify the hand-calculated wallet and crowd results on local Spark. Exercise the separate edge fixture and compare every published row with Fatih's examples. [Executable notebook](../spark/peyman.ipynb) · [Edge fixture](../datasets/fixtures/edges/manifest.json)
-- [ ] **Ask Orlando** for condition and token IDs, winner, actual close UTC, resolution evidence, the run's analysis rules and trade/price rows spanning the cutoff. Verify a real shared-hash pair, duplicates and unmatched joins. Use the agreed [Spark 3.5.1 demo runtime](../IMPLEMENTATION.md#demo-runtime) for the notebook and Kafka consumer. Verify the connector against Orlando's broker during the first replay.
-- [ ] **Peyman + Fatih, Wednesday integration.** Implement the Kafka Structured Streaming read with headers enabled, filter the `run_id` header and decode each value using `from_json` and `TRADE_SCHEMA`. Checkpoint the query and use `foreachBatch` with a retry-safe sink. Materialize the complete run, retain conflicting payloads for investigation, join the static market dimension and deduplicate across batches before scoring. Verify a restarted batch and a second whole replay on Orlando's laptop.
-- [ ] **Peyman + Fatih.** Agree the window length and ClickHouse key, then implement the separate event-time activity table using clean distinct fills, UTC window boundaries, count and traded value (`price × shares`). Add its example row and verify the counts after replay.
-- [ ] **Peyman, Wednesday shortlist.** Implement `wallet_shortlist.csv` with `run_id`, normalized wallet, distinct markets, observed traded value and selection reason. Select up to 50 wallets by distinct markets descending, value descending, then wallet ascending. Send Fatih the first real shortlist and refresh it for Thursday's frozen snapshot.
+- [x] Verify wallet ranking, crowd calibration, majority accuracy and enrichment joins on local Spark 3.5.1. The main fixture gives 2 qualifying markets from 3 fills. The 60–80% bin has 2 markets, a mean Yes price of 0.70 and an actual Yes rate of 0.50. The edge fixture also passed. [Executed notebook](../spark/peyman.ipynb)
+- [x] Save example rows and keys for Fatih's five result tables. The notebook checks every field, including nullable enrichment and the four empty bins. [Output examples](../datasets/fixtures/spark-output-examples.json)
+- [x] Document the producer contract and spot-check its field mapping on one real market. Spark read two normalized taker fills and one price-history row. [Producer handoff](orlando-producer.md)
+- [ ] **Shortlist.** Implement and test `wallet_shortlist.csv` on clean fixture fills. Include `run_id`, normalized wallet, distinct markets, observed traded value and selection reason. Select up to 50 by distinct markets descending, traded value descending, then wallet ascending. Send Fatih the first real shortlist and refresh it for Thursday's snapshot.
+- [ ] **Real snapshot.** Load the trade parts listed in Orlando's manifest, including compressed parts when present. Use its `analysis_rules` and `crowd_price_source`. With Orlando, verify one condition/token/winner join, actual close and resolution evidence, a real shared-hash pair, duplicate and unmatched counts, and Yes-price coverage at the cutoff. [Producer handoff](orlando-producer.md)
+- [ ] **Kafka and ClickHouse.** With Orlando, verify the agreed connector reads one trade from his broker. With Fatih, implement the checkpointed Kafka read with headers enabled, filter on the `run_id` header and decode values using `from_json` and `TRADE_SCHEMA`. Use `foreachBatch` with a retry-safe sink. Materialize the complete run, retain conflicting payloads, join the static market dimension and deduplicate across batches before scoring. Verify a restart and a second full replay on Orlando's laptop. [Demo runtime](../IMPLEMENTATION.md#demo-runtime)
+- [ ] **Trade activity.** Agree the window length and ClickHouse key with Fatih. Implement the separate event-time table using clean distinct fills, UTC window boundaries, count and traded value (`price × shares`). Give Fatih a fixture row and verify the counts after replay.
 - [ ] **Ask Fatih** to confirm the DDL and Grafana queries against the output examples. Scope to one run and order the ranking by `qualifying_markets DESC, qualifying_spend DESC, wallet ASC`. Accept all five bins and nullable rates, fixed-point spend and nullable lookup/age fields. Pair on one Kafka-to-ClickHouse count.
-- [ ] **Thursday enrichment.** Apply the tested left joins to Fatih's real seven-field enrichment file. Confirm his lookup-status vocabulary, report requested/matched/empty/failed coverage for the shortlist, reconcile one row per requested wallet and verify that the ranked-wallet and evidence keys survive the join. Publish the evidence with elapsed seconds for verified, preceding transfers.
+- [ ] **Thursday enrichment.** Apply the tested left joins to Fatih's real seven-field enrichment file. Reconcile one row per requested wallet. Report matched, empty, incomplete and failed lookups and flag any missing rows. Verify that the ranked-wallet and evidence keys survive the join. Publish elapsed seconds for verified transfers that precede the fill.
 - [ ] **Final replay.** Publish both analyses and the event-time table for the frozen run. Reconcile evidence to spend, bin counts to observed markets, and both replays to the snapshot manifest. Record real results, exclusions and limitations in the notebook.
 
 ## Spark review outcomes
@@ -28,9 +30,9 @@ Read [the rules and schedule](../IMPLEMENTATION.md) and [shared agent instructio
 
 ## Prompts to paste into your agent in order
 
-**1. Fixture and both calculations**
+**1. Build the shortlist on the fixture**
 
-> Read AGENTS.md, IMPLEMENTATION.md and docs/peyman.md. Implement the two analyses as typed PySpark transformations runnable against a shared file fixture. Hand-calculate the expected outputs before running them. Include price/time boundaries, repeat fills in one market, an unknown wallet and a missing eligible quote. Return example input and output rows with types and keys for Fatih, plus commands and actual check results. Use the agreed rule-based ranking.
+> Read AGENTS.md, IMPLEMENTATION.md and docs/peyman.md. Use the existing clean fills to implement and test the shortlist export. Show the selection order and an example CSV row for Fatih.
 
 **2. Integrate real inputs and produce the shortlist**
 

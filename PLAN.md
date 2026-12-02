@@ -1,5 +1,7 @@
 # Oracle of Polygon — Projektplan
 
+Dieser Plan dokumentiert den ursprünglichen Vorschlag. Für die Freitagsdemo gelten [IMPLEMENTATION.md](IMPLEMENTATION.md) und die Checklisten von [Orlando](docs/orlando.md), [Peyman](docs/peyman.md) und [Fatih](docs/fatih.md).
+
 Big-Data-Projekt (FHTW, Gruppe 4). Ziel: auf **Polymarket** (Prediction-Market) Wallets finden, die auffällig oft **billig, früh, groß und gegen die Masse** auf den späteren Gewinner setzen — ein mögliches Muster für Informationsvorsprung (Insider). Wir beweisen nichts, wir **finden Verdachts-Muster** und ranken Wallets.
 
 Zweites Ergebnis nebenbei: **wie oft hat die Mehrheit (Crowd-Preis) recht?** Also wie gut ist die Schwarm-Vorhersage. Liefert ein Resultat auch dann, wenn sich wenig Verdächtiges zeigt.
@@ -113,4 +115,4 @@ Zusammenspiel: Gamma sagt *was rauskam* → Data-API sagt *wer wie gewettet hat*
 
 ## Board
 
-Alle Tasks als Issues: https://github.com/orgs/fhtw-bid-2027-big-data/projects/2
+Die Issues zum ursprünglichen Vorschlag stehen im [GitHub Project](https://github.com/orgs/fhtw-bid-2027-big-data/projects/2).
