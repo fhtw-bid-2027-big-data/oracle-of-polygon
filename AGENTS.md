@@ -1,0 +1,12 @@
+# Oracle of Polygon
+
+Read [IMPLEMENTATION.md](IMPLEMENTATION.md) for the agreed timeline, dataset fields, analytics rules and handoffs. Read your student's checklist before implementing. [PLAN.md](PLAN.md) records the original proposal. For Friday delivery, follow the later team decisions below.
+
+- Work from current `main`. Inspect the current tree before editing. Preserve teammates' changes and coordinate edits to shared files. Orlando coordinates Compose, dependencies and the final run manifest. Peyman owns Spark logic. Fatih owns Polygon lookups, ClickHouse DDL and Grafana provisioning. Each owns their notebook. Send proposed shared-file changes to the owner for integration.
+- Develop independently on the three laptops. The integrated run is on Orlando's laptop. Freeze on Thursday 3 December at 18:00 Europe/Vienna. Friday 4 December at 09:00 is a running demonstration with documentation.
+- Implement both analyses from the outset. The primary output is the retrospective early, cheap, repeated winner-purchase ranking. Crowd calibration and majority accuracy provide a standalone backup story. Use the explicit Spark rules in the implementation plan. The lecturer's guidance is the basis for omitting ML.
+- Preserve historical event times, UTC, string identifiers and normalized wallet addresses. Use the agreed snapshot ID across producers, Spark, enrichment, tables and panels. Keep unknown enrichment nullable. Show observed facts and cohort coverage. Use cautious language about possible explanations for unusual activity.
+- Ship the full bounded input for the demo as files in Git under `datasets/demo/<run_id>/`. Keep synthetic test data in `datasets/fixtures/`. Reserve ignored `data/` for scratch output. Provide checksums, source metadata, library versions and replay steps. Keep API keys in the local environment and remove credentials from logged URLs, saved payload metadata and notebooks.
+- Start from the common fixture while upstream data is pending. When an interface changes, tell the student consuming it, send an example record and verify both ends together. Agents should give their student the exact data request or handoff message to relay.
+- Verify with real inputs and an actual replay on the demo laptop. Record what ran and any checks still pending. Keep dashboard queries scoped to a single run and select the historical time range. A restart or second replay should reproduce the same logical counts.
+
