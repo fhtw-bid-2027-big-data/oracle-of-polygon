@@ -1,0 +1,149 @@
+{
+  "wallet_ranking": {
+    "key": [
+      "run_id",
+      "wallet"
+    ],
+    "rows": [
+      {
+        "run_id": "spark-fixture-v2",
+        "wallet": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "qualifying_markets": 2,
+        "qualifying_fills": 3,
+        "qualifying_spend": 10.0,
+        "markets_traded": 3,
+        "is_repeated": true
+      }
+    ]
+  },
+  "qualifying_fills": {
+    "key": [
+      "run_id",
+      "record_id"
+    ],
+    "rows": [
+      {
+        "run_id": "spark-fixture-v2",
+        "record_id": "library:1",
+        "wallet": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "condition_id": "library",
+        "question": "Will the library levy pass?",
+        "token_id": "202",
+        "side": "BUY",
+        "price": 0.3,
+        "size": 20.0,
+        "spend": 6.0,
+        "trade_utc": "2026-11-23T12:00:00.000Z",
+        "close_utc": "2026-11-24T12:00:00.000Z",
+        "cutoff_utc": "2026-11-23T12:00:00.000Z",
+        "transaction_hash": null
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "record_id": "park:1",
+        "wallet": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "condition_id": "park",
+        "question": "Will the council approve the park plan?",
+        "token_id": "101",
+        "side": "BUY",
+        "price": 0.2,
+        "size": 10.0,
+        "spend": 2.0,
+        "trade_utc": "2026-11-22T10:00:00.000Z",
+        "close_utc": "2026-11-24T12:00:00.000Z",
+        "cutoff_utc": "2026-11-23T12:00:00.000Z",
+        "transaction_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "record_id": "park:2",
+        "wallet": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "condition_id": "park",
+        "question": "Will the council approve the park plan?",
+        "token_id": "101",
+        "side": "BUY",
+        "price": 0.2,
+        "size": 10.0,
+        "spend": 2.0,
+        "trade_utc": "2026-11-22T10:00:00.000Z",
+        "close_utc": "2026-11-24T12:00:00.000Z",
+        "cutoff_utc": "2026-11-23T12:00:00.000Z",
+        "transaction_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    ]
+  },
+  "crowd_observations": {
+    "key": [
+      "run_id",
+      "condition_id"
+    ],
+    "rows": [
+      {
+        "run_id": "spark-fixture-v2",
+        "condition_id": "library",
+        "question": "Will the library levy pass?",
+        "yes_token_id": "201",
+        "winner_token_id": "202",
+        "close_utc": "2026-11-24T12:00:00.000Z",
+        "cutoff_utc": "2026-11-23T12:00:00.000Z",
+        "observation_utc": "2026-11-23T11:00:00.000Z",
+        "record_id": "library:2",
+        "price_source": "trade",
+        "yes_price": 0.78,
+        "actual_yes": false,
+        "majority_correct": false,
+        "price_bin": 3
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "condition_id": "park",
+        "question": "Will the council approve the park plan?",
+        "yes_token_id": "101",
+        "winner_token_id": "101",
+        "close_utc": "2026-11-24T12:00:00.000Z",
+        "cutoff_utc": "2026-11-23T12:00:00.000Z",
+        "observation_utc": "2026-11-23T10:00:00.000Z",
+        "record_id": "park:3",
+        "price_source": "trade",
+        "yes_price": 0.62,
+        "actual_yes": true,
+        "majority_correct": true,
+        "price_bin": 3
+      }
+    ]
+  },
+  "calibration_bins": {
+    "key": [
+      "run_id",
+      "price_bin"
+    ],
+    "rows": [
+      {
+        "run_id": "spark-fixture-v2",
+        "price_bin": 3,
+        "market_count": 2,
+        "mean_yes_price": 0.7,
+        "actual_yes_rate": 0.5,
+        "bin_lower": 0.6,
+        "bin_upper": 0.8
+      }
+    ]
+  },
+  "crowd_summary": {
+    "key": [
+      "run_id"
+    ],
+    "rows": [
+      {
+        "run_id": "spark-fixture-v2",
+        "eligible_markets": 3,
+        "observed_markets": 2,
+        "missing_or_stale_markets": 1,
+        "majority_ties": 0,
+        "majority_predictions": 2,
+        "majority_correct_markets": 1,
+        "majority_accuracy": 0.5
+      }
+    ]
+  }
+}
