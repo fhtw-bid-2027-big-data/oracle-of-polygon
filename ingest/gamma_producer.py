@@ -1,5 +1,5 @@
 import requests
-import os
+
 from dotenv import load_dotenv
 from kafka import KafkaProducer
 import json
@@ -34,7 +34,7 @@ producer = KafkaProducer(
     value_serializer=lambda v: json.dumps(v).encode("utf-8")
 )
 
-for market in data:
+for market in markets:
     producer.send("markets", value=market)
 
 producer.flush()
