@@ -1,6 +1,4 @@
 import requests
-
-from dotenv import load_dotenv
 from kafka import KafkaProducer
 import json
 
@@ -10,8 +8,6 @@ r = requests.get("https://gamma-api.polymarket.com/markets",
 r.raise_for_status()
 
 data = r.json()
-
-load_dotenv()
 
 print(type(data), len(data))
 
