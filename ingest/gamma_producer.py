@@ -27,8 +27,6 @@ for m in data:
 
 #for m in data:
 #    print(m)
-
-
 ##Kafka Producen
 
 producer = KafkaProducer(
