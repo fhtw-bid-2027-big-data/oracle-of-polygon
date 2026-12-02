@@ -6,6 +6,7 @@
 venv/
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
 
 # Daten (gehoeren in ClickHouse/Kafka, nicht ins Repo)
 data/
