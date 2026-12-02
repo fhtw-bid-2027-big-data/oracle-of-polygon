@@ -1,0 +1,3 @@
+{"condition_id":"park","question":"Will the council approve the park plan?","scope_tag":"non_crypto","yes_token_id":"101","no_token_id":"102","winner_token_id":"101","close_utc":"2026-11-24T12:00:00Z","resolved_utc":"2026-11-24T13:00:00Z"}
+{"condition_id":"library","question":"Will the library levy pass?","scope_tag":"non_crypto","yes_token_id":"201","no_token_id":"202","winner_token_id":"202","close_utc":"2026-11-24T12:00:00Z","resolved_utc":"2026-11-24T13:00:00Z"}
+{"condition_id":"school","question":"Will the school bond pass?","scope_tag":"non_crypto","yes_token_id":"10000000000000000000000000000000000000000000000000000000000000000000000000301","no_token_id":"302","winner_token_id":"302","close_utc":"2026-11-24T12:00:00Z","resolved_utc":"2026-11-24T13:00:00Z"}

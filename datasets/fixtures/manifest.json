@@ -1,0 +1,78 @@
+{
+  "run_id": "spark-fixture-v2",
+  "dataset_kind": "synthetic_fixture",
+  "retrieved_utc": null,
+  "source": {
+    "kind": "hand_authored",
+    "description": "Hand-authored normalized inputs. Short condition IDs are synthetic labels. prices.jsonl exercises the alternative price-history source.",
+    "routes": [],
+    "filters": [
+      "resolved non-crypto Yes/No markets"
+    ],
+    "pagination_complete_by_market": null
+  },
+  "selection_period_utc": {
+    "first_trade": "2026-11-22T10:00:00Z",
+    "last_trade": "2026-11-23T12:00:01Z",
+    "market_close": "2026-11-24T12:00:00Z"
+  },
+  "units": {
+    "timestamps": "UTC ISO 8601",
+    "price": "collateral units per share, from 0 to 1",
+    "size": "shares"
+  },
+  "files": {
+    "markets.jsonl": {
+      "rows": 3,
+      "sha256": "ba902c8f80d083e3d12b6cf70f75932ec1da7007a88ca08003068430856e9eeb"
+    },
+    "trades.jsonl": {
+      "rows": 10,
+      "sha256": "f6c4c0ff6721a510b6d0eb5f91456638483b7a6dec782035f804b2c5e4e1d8ed"
+    },
+    "wallet_enrichment.jsonl": {
+      "rows": 1,
+      "sha256": "6241cdbeef68fe889e33f8105bca1100abe0335f4443ff991718d76f2a457f30"
+    },
+    "prices.jsonl": {
+      "rows": 4,
+      "sha256": "88e6362d2cfd74440e34161f57ad160145cfa4f5f360f64e4052abd81fb2ec33"
+    }
+  },
+  "known_exclusions": [
+    "park:1 is replayed once. park:1 and park:2 are two source occurrences with identical public trade fields in the same transaction.",
+    "park:5 has a negative price. library:3 has an unknown token. Both are deliberate quality-test rows.",
+    "park:4 is one second after the cutoff. The only school Yes trade precedes the freshness window by one second.",
+    "Price-history mode has a stale library quote and a settlement point at its cutoff. Both are excluded.",
+    "The qualifying wallet has no matching enrichment row."
+  ],
+  "expected": {
+    "wallet": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "markets_traded": 3,
+    "qualifying_record_ids": [
+      "park:1",
+      "park:2",
+      "library:1"
+    ],
+    "qualifying_markets": 2,
+    "qualifying_spend": 10.0,
+    "crowd_record_ids": [
+      "park:3",
+      "library:2"
+    ],
+    "crowd_missing_or_stale_markets": 1,
+    "calibration_bin": {
+      "lower": 0.6,
+      "upper": 0.8,
+      "market_count": 2,
+      "mean_yes_price": 0.7,
+      "yes_rate": 0.5
+    },
+    "majority": {
+      "correct": 1,
+      "incorrect": 1,
+      "ties": 0
+    }
+  },
+  "crowd_price_source": "trade"
+}
