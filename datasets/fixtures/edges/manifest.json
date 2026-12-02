@@ -1,0 +1,67 @@
+{
+  "run_id": "spark-edges-v1",
+  "dataset_kind": "synthetic_fixture",
+  "source": "Hand-authored Spark regression cases. All times are UTC, share sizes and price units follow the main fixture.",
+  "analysis_rules": {
+    "max_buy_price": 0.3,
+    "hours_before_close": 24,
+    "freshness_hours": 24,
+    "repeated_markets": 2
+  },
+  "files": {
+    "markets.jsonl": {
+      "rows": 15,
+      "sha256": "111d8b733f7dcc1d7a7267c1d77150def54472428f201fbc4c687daf274b1e17"
+    },
+    "trades.jsonl": {
+      "rows": 35,
+      "sha256": "fd151bbc6c0707f375e867ed9d812a4a044e06d68f76706fa616e7b99f051288"
+    },
+    "prices.jsonl": {
+      "rows": 13,
+      "sha256": "bb4c5320118042caa500d653371bd5eef5acecd11b2f0e10e3e60da8b7c34136"
+    },
+    "wallet_enrichment.jsonl": {
+      "rows": 6,
+      "sha256": "9fdf6b7022a1ca6bfcf2c36d412ed3d839617a0dbd18b5ab929ae307643b8e93"
+    }
+  },
+  "expected": {
+    "eligible_markets": 9,
+    "ranked_wallets": [
+      "0xcccccccccccccccccccccccccccccccccccccccc",
+      "0xdddddddddddddddddddddddddddddddddddddddd",
+      "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "qualifying_markets": [
+      2,
+      1,
+      1,
+      1
+    ],
+    "qualifying_spend": [
+      "0.20",
+      "0.40",
+      "0.30",
+      "0.30"
+    ],
+    "trade_bin_counts": [
+      1,
+      1,
+      4,
+      1,
+      2
+    ],
+    "majority_predictions": 8,
+    "majority_correct_markets": 4,
+    "majority_ties": 1,
+    "history_bin_counts": [
+      1,
+      0,
+      1,
+      1,
+      1
+    ]
+  }
+}

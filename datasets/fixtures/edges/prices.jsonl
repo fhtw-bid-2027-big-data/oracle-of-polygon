@@ -1,0 +1,13 @@
+{"condition_id":"zero","token_id":"102","record_id":"p-zero","observation_utc":"2026-11-23T11:30:00Z","price":0,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"zero","token_id":"102","record_id":"paid","observation_utc":"2026-11-23T12:00:00Z","price":1,"price_source":"prices_history","resolution_seconds":0,"is_settlement":true}
+{"condition_id":"half","token_id":"108","record_id":"p-half","observation_utc":"2026-11-23T11:30:00Z","price":0.5,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"half ","token_id":" 108","record_id":"\tp-half ","observation_utc":"2026-11-23T11:30:00Z","price":0.5,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"sixty","token_id":"110","record_id":"fallback","observation_utc":"2026-11-23T10:00:00Z","price":0.6,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"sixty","token_id":"110","record_id":"p-disagrees","observation_utc":"2026-11-23T11:30:00Z","price":0.7,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"sixty","token_id":"110","record_id":"p-disagrees","observation_utc":"2026-11-23T11:30:00Z","price":0.8,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"twenty","token_id":"104","record_id":"p-mixed","observation_utc":"2026-11-23T11:30:00Z","price":0.2,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"twenty","token_id":"104","record_id":" p-mixed ","observation_utc":"2026-11-23T11:30:00Z","price":-0.1,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"one","token_id":"114","record_id":"p-one","observation_utc":"2026-11-23T10:59:59Z","price":1,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"one","token_id":"114","record_id":"p-too-late","observation_utc":"2026-11-23T11:00:00Z","price":0.7,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"forty","token_id":"107","record_id":"p-no-token","observation_utc":"2026-11-23T11:30:00Z","price":0.4,"price_source":"prices_history","resolution_seconds":300,"is_settlement":false}
+{"condition_id":"eighty","token_id":"112","record_id":"p-invalid","observation_utc":"2026-11-23T11:30:00Z","price":0.8,"price_source":"prices_history","resolution_seconds":0,"is_settlement":false}
