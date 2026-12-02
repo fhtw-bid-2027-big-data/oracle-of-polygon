@@ -8,6 +8,12 @@
 | Peyman | Spark ingestion, quality checks, wallet ranking and crowd calibration | [Checklist and prompts](docs/peyman.md) |
 | Fatih | Polygon enrichment, MongoDB cache, ClickHouse, Grafana and demo walkthrough | [Checklist and prompts](docs/fatih.md) |
 
+## Demo runtime
+
+Use **Apache Spark 3.5.1** for development and the Friday demo. Install `pyspark==3.5.1` and use the Scala 2.12 build (tested with Scala 2.12.18), Java 17 and Python 3.11. Peyman's saved notebook passed both fixtures on this stack. [Executed notebook](spark/peyman.ipynb)
+
+For Structured Streaming from Kafka, launch Spark with `--packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1`. Orlando owns the runtime pins and the first end-to-end replay on the demo laptop. [Kafka connector artifact](https://repo.maven.apache.org/maven2/org/apache/spark/spark-sql-kafka-0-10_2.12/3.5.1/spark-sql-kafka-0-10_2.12-3.5.1.pom)
+
 ## What we will show
 
 **Primary question.** Which wallets repeatedly bought the eventual winning token cheaply and early in resolved, non-crypto prediction markets? Show the ranking and the actual qualifying fills for one wallet. These are retrospective patterns. Possible explanations include luck, skill, trading on both sides and public information. Insider access cannot be established from these records.
