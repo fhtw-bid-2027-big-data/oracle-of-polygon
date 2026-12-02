@@ -74,5 +74,11 @@
       "ties": 0
     }
   },
-  "crowd_price_source": "trade"
+  "crowd_price_source": "trade",
+  "analysis_rules": {
+    "max_buy_price": 0.3,
+    "hours_before_close": 24,
+    "freshness_hours": 24,
+    "repeated_markets": 2
+  }
 }

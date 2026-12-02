@@ -12,7 +12,12 @@
         "qualifying_fills": 3,
         "qualifying_spend": 10.0,
         "markets_traded": 3,
-        "is_repeated": true
+        "is_repeated": true,
+        "chain_id": null,
+        "earliest_inbound_utc": null,
+        "collateral_contract": null,
+        "evidence_ref": null,
+        "lookup_status": null
       }
     ]
   },
@@ -36,7 +41,13 @@
         "trade_utc": "2026-11-23T12:00:00.000Z",
         "close_utc": "2026-11-24T12:00:00.000Z",
         "cutoff_utc": "2026-11-23T12:00:00.000Z",
-        "transaction_hash": null
+        "transaction_hash": null,
+        "chain_id": null,
+        "earliest_inbound_utc": null,
+        "collateral_contract": null,
+        "evidence_ref": null,
+        "lookup_status": null,
+        "seconds_since_inbound": null
       },
       {
         "run_id": "spark-fixture-v2",
@@ -52,7 +63,13 @@
         "trade_utc": "2026-11-22T10:00:00.000Z",
         "close_utc": "2026-11-24T12:00:00.000Z",
         "cutoff_utc": "2026-11-23T12:00:00.000Z",
-        "transaction_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        "transaction_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "chain_id": null,
+        "earliest_inbound_utc": null,
+        "collateral_contract": null,
+        "evidence_ref": null,
+        "lookup_status": null,
+        "seconds_since_inbound": null
       },
       {
         "run_id": "spark-fixture-v2",
@@ -68,7 +85,13 @@
         "trade_utc": "2026-11-22T10:00:00.000Z",
         "close_utc": "2026-11-24T12:00:00.000Z",
         "cutoff_utc": "2026-11-23T12:00:00.000Z",
-        "transaction_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        "transaction_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "chain_id": null,
+        "earliest_inbound_utc": null,
+        "collateral_contract": null,
+        "evidence_ref": null,
+        "lookup_status": null,
+        "seconds_since_inbound": null
       }
     ]
   },
@@ -120,12 +143,48 @@
     "rows": [
       {
         "run_id": "spark-fixture-v2",
+        "price_bin": 0,
+        "market_count": 0,
+        "mean_yes_price": null,
+        "actual_yes_rate": null,
+        "bin_lower": 0.0,
+        "bin_upper": 0.2
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "price_bin": 1,
+        "market_count": 0,
+        "mean_yes_price": null,
+        "actual_yes_rate": null,
+        "bin_lower": 0.2,
+        "bin_upper": 0.4
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "price_bin": 2,
+        "market_count": 0,
+        "mean_yes_price": null,
+        "actual_yes_rate": null,
+        "bin_lower": 0.4,
+        "bin_upper": 0.6
+      },
+      {
+        "run_id": "spark-fixture-v2",
         "price_bin": 3,
         "market_count": 2,
         "mean_yes_price": 0.7,
         "actual_yes_rate": 0.5,
         "bin_lower": 0.6,
         "bin_upper": 0.8
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "price_bin": 4,
+        "market_count": 0,
+        "mean_yes_price": null,
+        "actual_yes_rate": null,
+        "bin_lower": 0.8,
+        "bin_upper": 1.0
       }
     ]
   },
