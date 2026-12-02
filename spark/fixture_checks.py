@@ -4,7 +4,10 @@ import json
 from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
+from gzip import compress
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from pyspark.sql import functions as F
 
@@ -13,6 +16,7 @@ from spark.analytics import (
     crowd_calibration, enrich_fills, prepare_enrichment, prepare_markets, prepare_prices,
     prepare_trades, wallet_ranking,
 )
+from spark.snapshot import load_snapshot
 
 
 def fixture_manifest(directory):
@@ -22,6 +26,36 @@ def fixture_manifest(directory):
         assert sha256(payload).hexdigest() == metadata["sha256"], name
         assert len(payload.splitlines()) == metadata["rows"], name
     return manifest
+
+
+def check_split_snapshot(spark, directory, raw_trades, raw_markets):
+    """Check that the manifest selects the listed gzip parts and the history source."""
+    manifest = fixture_manifest(directory)
+    trade_lines = (directory / "trades.jsonl").read_bytes().splitlines(keepends=True)
+    with TemporaryDirectory() as temporary:
+        split = Path(temporary)
+        del manifest["files"]["trades.jsonl"]
+        for name in manifest["files"]:
+            (split / name).write_bytes((directory / name).read_bytes())
+        for index, lines in enumerate((trade_lines[:5], trade_lines[5:]), start=1):
+            name = f"trades-{index:05d}.jsonl.gz"
+            payload = compress(b"".join(lines))
+            (split / name).write_bytes(payload)
+            manifest["files"][name] = {"rows": len(lines), "sha256": sha256(payload).hexdigest()}
+        (split / "trades.jsonl").write_bytes(b"".join(trade_lines))
+        (split / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        _, rules, markets, trades, history, _ = load_snapshot(spark, split)
+        assert rules == AnalysisRules(**manifest["analysis_rules"]) and history is None
+        assert trades.orderBy(*trades.columns).collect() == raw_trades.orderBy(*trades.columns).collect()
+        assert markets.orderBy("condition_id").collect() == raw_markets.orderBy("condition_id").collect()
+
+        manifest["crowd_price_source"] = "prices_history"
+        del manifest["files"]["wallet_enrichment.jsonl"]
+        (split / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        _, _, _, _, history, lookups = load_snapshot(spark, split)
+        assert history.count() == manifest["files"]["prices.jsonl"]["rows"]
+        assert [row.run_id for row in history.select("run_id").distinct().collect()] == [manifest["run_id"]]
+        assert lookups.schema == ENRICHMENT_SCHEMA and not lookups.take(1)
 
 
 def check_output_examples(path, outputs):

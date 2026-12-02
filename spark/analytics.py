@@ -203,6 +203,28 @@ def enrich_fills(fills, lookups):
     ))
 
 
+def enrichment_coverage(shortlist, lookups, *, run_id=None):
+    """Count prepared lookup statuses. An explicit run_id also reports an empty shortlist."""
+    status = F.col("lookup_status")
+    coverage = (
+        shortlist.select("run_id", "wallet")
+        .join(lookups.select("run_id", "wallet", "lookup_status"), ["run_id", "wallet"], "left")
+        .groupBy("run_id")
+        .agg(
+            F.count("*").alias("requested"),
+            F.count_if(status == "ok").alias("matched"),
+            F.count_if(status == "empty").alias("empty"),
+            F.count_if(status == "incomplete").alias("incomplete"),
+            F.count_if(~status.isin("ok", "empty", "incomplete")).alias("failed"),
+            F.count_if(status.isNull()).alias("missing"),
+        )
+    )
+    if run_id is None:
+        return coverage
+    run = shortlist.sparkSession.range(1).select(F.lit(run_id).alias("run_id"))
+    return run.join(coverage, "run_id", "left").fillna(0)
+
+
 @F.udf(T.DecimalType(38, 25))
 def _fill_spend(price, size, record_id):
     # Multiply the decimal values of the API numbers before Spark's fixed-point sum.
@@ -213,6 +235,49 @@ def _fill_spend(price, size, record_id):
         if amount and (amount.adjusted() >= 13 or amount.normalize().as_tuple().exponent < -25):
             raise ValueError(f"Spend for {record_id} exceeds Decimal(38,25)")
         return amount
+
+
+def wallet_shortlist(trades):
+    """Select up to 50 wallets per run from all clean, market-joined fills."""
+    order = [F.desc("distinct_markets"), F.desc("observed_traded_value"), F.col("wallet")]
+    per_run = Window.partitionBy("run_id").orderBy(*order)
+    return (
+        trades.withColumn("fill_value", _fill_spend("price", "size", "record_id"))
+        .groupBy("run_id", "wallet")
+        .agg(
+            F.countDistinct("condition_id").alias("distinct_markets"),
+            F.coalesce(F.sum("fill_value"), F.raise_error("Observed traded value exceeds Decimal(38,25)"))
+            .alias("observed_traded_value"),
+        )
+        .withColumn("position", F.row_number().over(per_run))
+        .filter(F.col("position") <= 50)
+        .drop("position")
+        .withColumn(
+            "selection_reason",
+            F.when(F.col("distinct_markets") > 1, "multiple_markets").otherwise("single_market"),
+        )
+        .orderBy("run_id", *order)
+    )
+
+
+def trade_activity(trades, window_length):
+    """Summarize clean, market-joined fills in fixed, non-overlapping UTC windows."""
+    return (
+        trades.withColumn("fill_value", _fill_spend("price", "size", "record_id"))
+        .groupBy("run_id", F.window("trade_utc", window_length).alias("trade_window"))
+        .agg(
+            F.count("*").alias("fill_count"),
+            F.coalesce(F.sum("fill_value"), F.raise_error("Window traded value exceeds Decimal(38,25)"))
+            .alias("traded_value"),
+        )
+        .select(
+            "run_id",
+            F.col("trade_window.start").alias("window_start_utc"),
+            F.col("trade_window.end").alias("window_end_utc"),
+            "fill_count", "traded_value",
+        )
+        .orderBy("run_id", "window_start_utc")
+    )
 
 
 def wallet_ranking(trades, rules=DEFAULT_RULES):

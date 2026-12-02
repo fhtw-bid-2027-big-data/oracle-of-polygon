@@ -204,5 +204,48 @@
         "majority_accuracy": 0.5
       }
     ]
+  },
+  "trade_activity": {
+    "key": [
+      "run_id",
+      "window_start_utc"
+    ],
+    "rows": [
+      {
+        "run_id": "spark-fixture-v2",
+        "window_start_utc": "2026-11-22T10:00:00.000Z",
+        "window_end_utc": "2026-11-22T11:00:00.000Z",
+        "fill_count": 2,
+        "traded_value": 4.0
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "window_start_utc": "2026-11-22T11:00:00.000Z",
+        "window_end_utc": "2026-11-22T12:00:00.000Z",
+        "fill_count": 1,
+        "traded_value": 0.62
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "window_start_utc": "2026-11-23T10:00:00.000Z",
+        "window_end_utc": "2026-11-23T11:00:00.000Z",
+        "fill_count": 1,
+        "traded_value": 11.47
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "window_start_utc": "2026-11-23T11:00:00.000Z",
+        "window_end_utc": "2026-11-23T12:00:00.000Z",
+        "fill_count": 1,
+        "traded_value": 0.78
+      },
+      {
+        "run_id": "spark-fixture-v2",
+        "window_start_utc": "2026-11-23T12:00:00.000Z",
+        "window_end_utc": "2026-11-23T13:00:00.000Z",
+        "fill_count": 2,
+        "traded_value": 6.1
+      }
+    ]
   }
 }
