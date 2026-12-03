@@ -78,6 +78,15 @@ services:
     depends_on:
       - spark
 
+  # --- MongoDB (Wallet-Enrichment-Cache) ------------------------------------
+  mongo:
+    image: mongo:8.0
+    container_name: oop-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
   # --- ClickHouse (OLAP-Speicher) -----------------------------------------
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
@@ -115,5 +124,6 @@ services:
 
 volumes:
   kafka_data:
+  mongo_data:
   clickhouse_data:
   grafana_data:

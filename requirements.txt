@@ -9,6 +9,9 @@ pyspark==3.5.1
 # Storage: ClickHouse (Schreiben/Lesen aus Python)
 clickhouse-connect
 
+# Polygon enrichment cache
+pymongo==4.15.5
+
 # Datenaufbereitung / simples ML (Decision Tree)
 pandas
 pyarrow
