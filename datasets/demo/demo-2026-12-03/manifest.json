@@ -1,0 +1,27 @@
+{
+  "run_id": "demo-2026-12-03",
+  "dataset_kind": "real",
+  "retrieved_utc": "2026-12-03T17:10:59Z",
+  "crowd_price_source": "trade",
+  "analysis_rules": {
+    "max_buy_price": 0.3,
+    "hours_before_close": 24,
+    "freshness_hours": 24,
+    "repeated_markets": 2
+  },
+  "selection": {
+    "source": "gamma-api.polymarket.com",
+    "filter": "closed=true, non-crypto, winner price > 0.99",
+    "trade_source": "data-api.polymarket.com/v2/trades"
+  },
+  "files": {
+    "markets.jsonl": {
+      "rows": 402,
+      "sha256": "63a045698f83f5790664c2da16e012c97fc590a97faa319c19b1d356a55b9d56"
+    },
+    "trades.jsonl": {
+      "rows": 64000,
+      "sha256": "1a6296af7bb3b73ef6efe9907f4ba409e78455d65c5f1997a75710fc3cd76a56"
+    }
+  }
+}
