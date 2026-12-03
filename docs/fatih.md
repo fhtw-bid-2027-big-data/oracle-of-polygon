@@ -9,9 +9,9 @@ Read [the data exchange schedule](../IMPLEMENTATION.md) and [shared agent instru
 - [x] **First real lookup.** Read `ETHERSCAN_API_KEY` from the environment, get a few observed wallets from Orlando and verify the Etherscan V2 lookup on Polygon mainnet. Wallet `0x70889280ab106f3e298cb0f6cff634a95dad0086` returned `ok` with earliest USDC.e inbound at `2025-11-08T18:48:53Z` and block/transaction evidence. Status values and UTC JSON are implemented. [Adapter](../polygon/etherscan.py) · [Demo enrichment](../datasets/demo/demo-2026-12-03-soccer/wallet_enrichment.jsonl)
 - [x] **MongoDB.** An enrichment document survived container recreation with MongoDB 8.0.38, `pymongo==4.15.5` and the named volume at `/data/db`. Keep connection settings in `MONGODB_URI` and `MONGODB_DATABASE`. [Adapter](../polygon/cache.py) · [Compose](../docker-compose.yml) · [Dependencies](../polygon/requirements-fatih.txt)
 - [x] **Shortlist handoff.** All 50 shortlisted wallets returned `ok`. The earliest observed transfer used pUSD for 32, USDC.e for 16 and USDC for 2. The tracked file also includes the separately verified FC Augsburg wallet for fill `:538`. The exported 51 rows allow offline replay. Live requests use the pUSD-aware cache definition, reuse verified transfers and retry previous empty or unsuccessful lookups. A mocked HTTP 429 exercised the CLI and verified that MongoDB and JSONL receive only a fixed error code. [Enrichment and source metadata](../datasets/demo/demo-2026-12-03-soccer/manifest.json) · [pUSD contract](https://docs.polymarket.com/resources/contracts)
-- [x] **Grafana.** The four panels open `demo-2026-12-03-soccer` over 21 November 15:00 UTC to 30 November 21:00 UTC at `/d/oracle-polygon/oracle-of-polygon`. The range includes the one-fill opening bucket. Grafana 11.2.0 queried the soccer results twice with overridden ClickHouse credentials. Root Compose now supplies those settings. [Provisioning](../grafana/provisioning) · [Compose](../docker-compose.yml)
+- [x] **Grafana.** The dashboard opens `demo-2026-12-03-soccer` over 21 November 15:00 UTC to 30 November 21:00 UTC at `/d/oracle-polygon/oracle-of-polygon`. The top panels show majority accuracy and crowd calibration. The range includes the one-fill opening bucket. The serving rehearsal verified overridden ClickHouse credentials on Grafana 11.2.0, with settings supplied by Compose. [Provisioning](../grafana/provisioning) · [Compose](../docker-compose.yml)
 - [x] **Integrated serving.** Fresh and repeated startup on Orlando's demo laptop matched all six ClickHouse result digests and all four Grafana panel responses. The precision migration also passed in the automatic startup path. [Rehearsal record](orlando.md#integrated-rehearsal)
-- [ ] **Results notebook and walkthrough.** Show majority accuracy with the number of predictions, ties and markets missing a timely price. Connect the five Vs and four layers to measured results and limitations. Rehearse the crowd-first walkthrough with this run's zero repeated wallets.
+- [x] **Results notebook and walkthrough.** The executed notebook seeds and aggregates all 51 frozen lookups in MongoDB, reconciles the six ClickHouse result sets and saves the crowd calibration plot. It connects the four layers and five Vs to the run. The timed walkthrough starts with crowd calibration because this run has zero repeated wallets. [Results notebook](../polygon/fatih.ipynb) · [Walkthrough](#10-minute-crowd-first-walkthrough)
 
 ### Spark fixture expectations for ClickHouse
 
@@ -82,6 +82,35 @@ The local check used Spark 3.5.1, Kafka 3.9.0 and ClickHouse 24.8.14.39. The fro
 All 13 qualifying wallets survived the enrichment join. Three have a verified lookup, including the separate Augsburg sample, and five qualifying fills have elapsed time from a prior observed transfer. The crowd had 17 correct predictions out of 24 and one tie. Orlando confirmed these logical results in the automated serving rehearsal. [Rehearsal results](orlando.md#verified-results)
 
 **Handoff for Peyman.** The seven-field enrichment schema is unchanged. `wallet_enrichment.jsonl` has 50 successful shortlist lookups and one additional Augsburg lookup. Use the existing run-scoped left joins. The qualifying drill-down for `:538` still has `seconds_since_inbound = 33232784`.
+
+## 10-minute crowd-first walkthrough
+
+Before the clock starts, run the following from the repository root. Check that `demo-load` exited with code 0 and its log reports 7,590 clean fills and six result tables. Open the dashboard, the sources and Spark notebooks, and Fatih's results notebook. Set the dashboard to `demo-2026-12-03-soccer` and **21 November 2026 15:00 UTC to 30 November 2026 21:00 UTC** so the first activity bucket stays visible. Use `GF_USER` and `GF_PASSWORD` from the local environment to sign in. [Dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) · [Kafka UI](http://localhost:8080/) · [Sources notebook](../ingest/orlando.ipynb) · [Spark notebook](../spark/peyman-soccer.ipynb) · [Results notebook](../polygon/fatih.ipynb)
+
+```sh
+docker compose up -d --build --wait
+docker compose ps -a
+docker compose logs --tail 20 demo-load
+```
+
+For notebook execution, activate the project Python environment and run the commands below. The notebook reads ClickHouse through the local Compose credentials, uses the frozen Polygon evidence for the MongoDB round-trip and makes no live source requests. [Python setup](../README.md#set-up-a-local-development-runtime)
+
+```sh
+python -m pip install -r polygon/requirements-fatih.txt clickhouse-connect pandas matplotlib notebook
+python -m notebook polygon/fatih.ipynb
+```
+
+| Time | Speaker and screen | What to show |
+|---|---|---|
+| 0:00–2:00 | Orlando · dashboard, source manifest and Kafka UI | Open with 17 correct of 24 majority predictions (70.8%). Show the **Data Source** layer and the frozen input from Polymarket and Polygon via Etherscan. Point to the manifest's 25 soccer markets, 7,590 taker fills and 7,224 Yes-price observations. Open Kafka topic `trades-demo-2026-12-03-soccer` and hand off to Peyman with the run ID and replay count. |
+| 2:00–5:00 | Peyman · Spark notebook | Show the **Data Analysis** layer. Spark joins fills to the winning token, keeps historical UTC times and deduplicates replayed IDs. The second rehearsal publish gave 15,180 raw rows and the same 7,590 clean fills. For calibration, pick the last eligible Yes price 48–24 hours before close. For wallets, show the winning BUY rule of price at most 0.30 and at least 24 hours before close. Hand off 25 timely prices, 24 qualifying fills, 13 qualifying wallets and zero repeated wallets to Fatih. |
+| 5:00–7:00 | Fatih · Crowd summary and Crowd calibration | Show the **Data Output** layer. Explain the one exact 0.50 tie and zero missing or stale prices across 25 markets. Compare the observed Yes rate with the mean Yes price in the five bins. The 20–40% bin has 13 markets, a mean price of 26.0% and an actual Yes rate of 30.8%. Bin counts are 3, 13, 6, 2 and 1, so the smallest bins carry limited evidence. |
+| 7:00–9:00 | Fatih · ranking, fill drill-down and results notebook | Show the **Data Storage** layer. ClickHouse serves six run-scoped tables and MongoDB stores observed transfer evidence. Point to the 50 successful shortlist lookups plus the Augsburg sample and the 3 of 13 ranked wallets with verified lookups. Find Augsburg fill `:538`, a purchase of 100 shares at 0.23. Its earliest observed qualifying inbound transfer occurred 33,232,784 seconds earlier. The evidence describes one wallet's activity, with no established owner identity or motive. |
+| 9:00–10:00 | Fatih · Trade activity and notebook conclusion | Use 14,890 input rows in 3,620,226 bytes for volume, 2,429–2,556 acknowledged fills/s for replay velocity, distinct fill, price and transfer records for variety, and deduplication and price coverage for veracity. Close with the two results. Crowd majority accuracy is 70.8% and zero wallets meet the repeated-purchase rule for this cohort. |
+
+If Grafana is unavailable during the talk, show the saved results notebook output for the summary, calibration and Augsburg evidence. If Kafka UI is unavailable, show the replay count in `docker compose logs --tail 20 demo-load` and the saved Spark output. Once images, the loader and the Grafana plugin are staged, use `docker compose up -d --no-build --pull never --wait` to avoid pulls during an offline rehearsal. [Manual recovery](#manual-recovery-and-diagnostics)
+
+The notebook seeded 51 rows into a fresh MongoDB instance, and all five updated Grafana panels returned the expected values on the local Compose stack. The original automated replay ran on Orlando's demo laptop. Recheck the new notebook and dashboard there before presenting. [Rehearsal record](orlando.md#integrated-rehearsal)
 
 ## Prompts to paste into your agent in order
 

@@ -5,8 +5,57 @@
   "panels": [
     {
       "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Majority accuracy"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 1}]}
+        ]
+      },
+      "gridPos": {"h": 4, "w": 24, "x": 0, "y": 0},
+      "id": 5,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "/.*/", "values": false},
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "title": "Crowd summary",
+      "type": "stat",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT concat(toString(majority_correct_markets), '/', toString(majority_predictions)) AS \"Correct predictions\", toFloat64(majority_accuracy) AS \"Majority accuracy\", majority_ties AS \"Ties\", concat(toString(observed_markets), '/', toString(eligible_markets)) AS \"Markets observed\", missing_or_stale_markets AS \"Missing or stale\" FROM oracle.crowd_summary FINAL WHERE run_id = '$run_id'"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "description": "n is the number of markets with a timely price in each bin.",
+      "fieldConfig": {
+        "defaults": {"unit": "percentunit", "min": 0, "max": 1, "decimals": 0},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Mean Yes price"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}}]},
+          {"matcher": {"id": "byName", "options": "Actual Yes rate"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}}]}
+        ]
+      },
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 4},
+      "id": 3,
+      "options": {
+        "xField": "Price bin",
+        "orientation": "vertical",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "showValue": "auto",
+        "stacking": "none",
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "title": "Crowd calibration",
+      "type": "barchart",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT concat(toString(toUInt8(bin_lower * 100)), '–', if(price_bin = 4, '', '<'), toString(toUInt8(bin_upper * 100)), '% (n=', toString(market_count), ')') AS \"Price bin\", toFloat64(mean_yes_price) AS \"Mean Yes price\", toFloat64(actual_yes_rate) AS \"Actual Yes rate\" FROM oracle.calibration_bins FINAL WHERE run_id = '$run_id' ORDER BY price_bin"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
       "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 13},
       "id": 1,
       "options": {"showHeader": true},
       "title": "Repeated winner purchases",
@@ -16,7 +65,7 @@
     {
       "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
       "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0},
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 13},
       "id": 2,
       "options": {"showHeader": true},
       "title": "Trade activity",
@@ -25,23 +74,20 @@
     },
     {
       "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
-      "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 9},
-      "id": 3,
-      "options": {"showHeader": true},
-      "title": "Crowd calibration",
-      "type": "table",
-      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT price_bin, bin_lower, bin_upper, market_count, mean_yes_price, actual_yes_rate FROM oracle.calibration_bins FINAL WHERE run_id = '$run_id' ORDER BY price_bin"}]
-    },
-    {
-      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
-      "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 9},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "question"}, "properties": [{"id": "custom.width", "value": 270}]},
+          {"matcher": {"id": "byName", "options": "price"}, "properties": [{"id": "custom.width", "value": 72}]},
+          {"matcher": {"id": "byName", "options": "seconds_since_inbound"}, "properties": [{"id": "custom.width", "value": 180}]}
+        ]
+      },
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 22},
       "id": 4,
       "options": {"showHeader": true},
       "title": "Qualifying fill drill-down",
       "type": "table",
-      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT record_id, wallet, condition_id, question, price, size, spend, trade_utc, transaction_hash, earliest_inbound_utc, lookup_status FROM oracle.qualifying_fills FINAL WHERE run_id = '$run_id' ORDER BY trade_utc, record_id"}]
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT question, trade_utc, price, seconds_since_inbound, lookup_status, wallet, record_id, condition_id, size, spend, transaction_hash, earliest_inbound_utc FROM oracle.qualifying_fills FINAL WHERE run_id = '$run_id' ORDER BY trade_utc, record_id"}]
     }
   ],
   "schemaVersion": 39,
