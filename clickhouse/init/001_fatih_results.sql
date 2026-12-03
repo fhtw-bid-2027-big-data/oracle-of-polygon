@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS oracle.wallet_ranking
     -- Polygon chain ID 137; null when no enrichment is available.
     chain_id Nullable(UInt32),
     -- Earliest verified positive inbound collateral transfer, in UTC; may be unknown.
-    earliest_inbound_utc Nullable(DateTime64(3, 'UTC')),
+    earliest_inbound_utc Nullable(DateTime64(6, 'UTC')),
     -- Contract address of the verified collateral token.
     collateral_contract Nullable(String),
     -- Stable Etherscan transaction/block evidence reference.
@@ -53,18 +53,18 @@ CREATE TABLE IF NOT EXISTS oracle.qualifying_fills
     size Decimal(38,25),
     -- Price times size for this fill.
     spend Decimal(38,25),
-    trade_utc DateTime64(3, 'UTC'),
-    close_utc DateTime64(3, 'UTC'),
+    trade_utc DateTime64(6, 'UTC'),
+    close_utc DateTime64(6, 'UTC'),
     -- actual close minus the configured 24-hour buying cutoff.
-    cutoff_utc DateTime64(3, 'UTC'),
+    cutoff_utc DateTime64(6, 'UTC'),
     transaction_hash Nullable(String),
     chain_id Nullable(UInt32),
-    earliest_inbound_utc Nullable(DateTime64(3, 'UTC')),
+    earliest_inbound_utc Nullable(DateTime64(6, 'UTC')),
     collateral_contract Nullable(String),
     evidence_ref Nullable(String),
     lookup_status Nullable(String),
-    -- Observed elapsed time from inbound collateral to the fill; null if no prior transfer is known.
-    seconds_since_inbound Nullable(Int64)
+    -- Spark exports elapsed seconds as a double, including subsecond values.
+    seconds_since_inbound Nullable(Float64)
 )
 ENGINE = ReplacingMergeTree
 ORDER BY (run_id, record_id);
@@ -76,11 +76,11 @@ CREATE TABLE IF NOT EXISTS oracle.crowd_observations
     question String,
     yes_token_id String,
     winner_token_id String,
-    close_utc DateTime64(3, 'UTC'),
+    close_utc DateTime64(6, 'UTC'),
     -- 24-hour cutoff before close, at or before which calibration observations are accepted.
-    cutoff_utc DateTime64(3, 'UTC'),
+    cutoff_utc DateTime64(6, 'UTC'),
     -- Timestamp of the selected latest valid Yes quote.
-    observation_utc DateTime64(3, 'UTC'),
+    observation_utc DateTime64(6, 'UTC'),
     record_id String,
     -- trade or prices_history, depending on the run manifest.
     price_source String,
@@ -135,7 +135,7 @@ ORDER BY run_id;
 CREATE TABLE IF NOT EXISTS oracle.trade_activity
 (
     run_id String,
-    -- Inclusive window start in UTC.
+    -- Inclusive hourly window start in UTC, with no fractional seconds.
     window_start_utc DateTime64(3, 'UTC'),
     -- Exclusive window end in UTC.
     window_end_utc DateTime64(3, 'UTC'),
