@@ -4,7 +4,7 @@ kafka-python
 python-dotenv
 
 # Processing: Spark (Structured Streaming + MLlib)
-pyspark
+pyspark==3.5.1
 
 # Storage: ClickHouse (Schreiben/Lesen aus Python)
 clickhouse-connect

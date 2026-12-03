@@ -48,7 +48,7 @@ services:
 
   # --- Spark (Structured Streaming: Kafka -> ClickHouse) ------------------
   spark:
-    image: bitnami/spark:3.5
+    image: apache/spark:3.5.1-java17-python3
     container_name: oop-spark
     ports:
       - "8081:8080"   # Spark Master UI
@@ -62,7 +62,7 @@ services:
         condition: service_healthy
 
   spark-worker:
-    image: bitnami/spark:3.5
+    image: apache/spark:3.5.1-java17-python3
     container_name: oop-spark-worker
     environment:
       - SPARK_MODE=worker
