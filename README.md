@@ -2,7 +2,19 @@
 
 The bounded Polymarket input is [demo-2026-12-03-soccer](datasets/demo/demo-2026-12-03-soccer/manifest.json). It contains 25 resolved soccer markets, 7,590 taker fills and 7,224 Yes-token history rows. The [sources notebook](ingest/orlando.ipynb) verifies the delivered files and documents the collection criteria. [Five-market integration sample](datasets/demo/demo-2026-12-03-verified/manifest.json)
 
-## Set up the runtime
+## Start the demo
+
+Run Compose from the repository root.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Compose starts Kafka, Spark, MongoDB and ClickHouse, then replays the frozen soccer run and loads the Spark results before starting Grafana. The first launch builds the loader and downloads its dependencies. The replay uses the tracked snapshot and Polygon lookups.
+
+When startup finishes, open the [Oracle of Polygon dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon). The one-shot `demo-load` container exits with code 0 after loading the six result tables. Use `docker compose logs demo-load` to see the clean fill count and table counts. Grafana reads `GF_USER` and `GF_PASSWORD` from the local Compose environment. [Environment template](.env.example) · [Rehearsal record](docs/orlando.md#integrated-rehearsal)
+
+## Set up a local development runtime
 
 Use Python 3.11, Java 17 and Spark 3.5.1 with Scala 2.12. Run the commands from the repository root.
 
@@ -22,7 +34,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Start the Kafka broker with Docker Compose. The host address is `localhost:9094`. Spark jobs on the Compose network use `kafka:9092`. To start the optional standalone Spark master and worker, include `spark spark-worker` after `kafka`. The replay verification below uses Spark in local mode.
+For manual replay checks, start just the Kafka broker. The host address is `localhost:9094`. Spark jobs on the Compose network use `kafka:9092`. The replay verification below uses Spark in local mode.
 
 ```sh
 docker compose up -d --wait kafka

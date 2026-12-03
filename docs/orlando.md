@@ -13,8 +13,8 @@ Orlando owns the Polymarket adapters, tracked input snapshots, Kafka replay, sha
 - [x] **Shared-transaction diagnostic.** Two live reads of the feed including maker rows returned the same two maker fills for transaction `0x56c89c25715052e9b7658a8ff58c1803ad6de43d39b0aed0d5371d598f89a9ed`. Source ordinals 14 and 16 preserved distinct wallets, prices and sizes. The diagnostic topic retained both records for each of two publishes. The production taker-only cohort contained zero shared-hash pairs. [Identity contract](orlando-producer.md#2-collect-fills-and-assign-replay-ids)
 - [x] **Sources notebook.** Executed the checksum, pagination, join and cutoff checks for both corrected snapshots. [Notebook](../ingest/orlando.ipynb)
 - [x] **Real Kafka check.** The frozen file read, first Kafka read, checkpoint restart after broker recreation, and second publish produced the same ranking, evidence, calibration and activity rows. Each publish acknowledged and reread 7,590 records. The Kafka log persisted through container recreation, and the final Spark read reduced 15,180 raw rows to 7,590 clean fills. [Run instructions](../README.md)
-- [ ] **Peer handoff.** Peyman confirms a real join and both analyses and provides the shortlist. Fatih validates a Polygon lookup, sends the enrichment, and supplies MongoDB settings, environment variable names, tested `pymongo` version, ClickHouse DDL and Grafana provisioning. Peyman and Fatih verify the retry-safe Spark-to-ClickHouse load and panel counts with Orlando. [Peyman](peyman.md) · [Fatih](fatih.md)
-- [ ] **Team freeze.** Record the release commit and reconcile serving counts and enrichment for the selected run. The demo time filter must include trades between 2026-11-21 15:24:32 and 2026-11-30 20:14:42 UTC. [Schedule](../IMPLEMENTATION.md#parallel-timeline-and-handoffs)
+- [x] **Peer handoff.** Peyman's soccer notebook confirms the real join and both analyses. The tracked shortlist has 50 wallets, and Fatih's enrichment covers all 50 plus the separate Augsburg sample. ClickHouse schema and Grafana provisioning are on `main`. [Soccer notebook](../spark/peyman-soccer.ipynb) · [Serving setup](fatih.md#serve-the-soccer-snapshot)
+- [x] **Integrated rehearsal.** Recorded the verified revision and run ID. Two Kafka-to-Spark replays and ClickHouse loads served identical results through Grafana. [Rehearsal record](#integrated-rehearsal)
 
 The original `demo-2026-12-03` export remains available for provenance. Spark rejected its conflicting market rows. Use the soccer run for the walkthrough and lead with crowd calibration because the repeated-wallet count is zero. [Original candidate manifest](../datasets/demo/demo-2026-12-03/manifest.json)
 
@@ -24,7 +24,40 @@ The two publishes measured about 2,556 and 2,429 acknowledged fills per second o
 
 FC Augsburg's Yes token `104580667864184863393022802673224404441430296303466741409942406592914950986911` won on condition `0xa05b3096857a178b314fde0e827bca9a26c2e2d7ee0fed4eaa9ae2eb28a1af96`. Gamma recorded close at 2026-11-29 18:44:14 UTC. Final resolution at 18:45:49 UTC in block 98181645 matched the CLOB winner and payouts `[1000000, 0]`. The fill with suffix `:538` is a buy of 100 shares at 0.23 by wallet `0x70889280ab106f3e298cb0f6cff634a95dad0086` at 2026-11-28 10:08:37 UTC. [Market and time evidence](../datasets/demo/demo-2026-12-03-soccer/manifest.json)
 
-## Messages to relay
+## Integrated rehearsal
+
+On 4 December 2026 in Vienna, Orlando's laptop first rehearsed Git revision `50305dcbd733faf89ff608058ffffad03e1ae5ab` using the frozen run `demo-2026-12-03-soccer`. Kafka 3.9.0, Spark 3.5.1 with Scala 2.12.18, Java 17.0.21.1 and Python 3.11.18, ClickHouse 24.8.14.39, and Grafana 11.2.0 with ClickHouse plugin 4.25.0 ran locally. MongoDB 8.0.38 and `pymongo==4.15.5` also round-tripped the frozen Augsburg lookup using the adapter's connection settings. The rehearsal used tracked Polygon enrichment, so it required no live Etherscan request. [Run manifest](../datasets/demo/demo-2026-12-03-soccer/manifest.json)
+
+### Startup and replay
+
+Run Compose from the repository root.
+
+```sh
+docker compose up -d --build --wait
+```
+
+The `demo-load` service verifies input hashes, publishes to `trades-demo-2026-12-03-soccer`, and uses Spark to compute the six serving tables. It creates missing tables, applies the precision migration if needed, and checks logical row counts before Grafana starts. Root Compose provides the same ClickHouse credentials to the server and Grafana. [Manual replay checks](../README.md#replay-and-compare-both-analyses)
+
+Each startup replay can add another copy to Kafka. Spark deduplicates by the frozen record ID, and the dashboard queries use ClickHouse `FINAL` with the selected `run_id`. Inspect the loader's result with `docker compose logs demo-load`.
+
+The automated startup was verified on the demo stack and on fresh isolated volumes. On the isolated second startup, Spark read 15,180 Kafka rows and retained 7,590 clean fills. The loader migrated all nine columns from the original ClickHouse schema and reproduced the same six result checksums and four Grafana panel responses.
+
+### Verified results
+
+The rehearsal topic `trades-orlando-rehearsal-20261204` acknowledged and reread 7,590 rows per publish. The restarted Spark process read 15,180 raw rows and retained the same 7,590 clean fills. Both Spark exports matched the six run-scoped ClickHouse `FINAL` result sets, which had identical checksums after the second load. Peyman's soccer notebook also ran from a clean Git export of the verified revision and confirmed the input checksums and all 50 shortlist lookups.
+
+| ClickHouse result | Rows after each load |
+|---|---:|
+| Wallet ranking | 13 |
+| Qualifying fills | 24 |
+| Crowd observations | 25 |
+| Calibration bins | 5 |
+| Crowd summary | 1 |
+| Hourly trade activity | 111 |
+
+All four [Grafana panels](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) matched their ClickHouse queries for this run over **21 November 15:00 UTC through 30 November 21:00 UTC**. The first hourly bucket includes one fill. Activity sums to 7,590 fills and 1,164,572.34 in observed traded value. Crowd calibration covers all 25 markets, with bin counts of 3, 13, 6, 2 and 1. The notebook and ClickHouse summary show 17 correct majority predictions out of 24, with one tie. No wallet qualified in multiple markets. Three of the 13 ranked wallets have verified lookups, and five qualifying fills have elapsed time from a prior observed inbound transfer. Augsburg fill `:538` has 33,232,784 elapsed seconds in ClickHouse. [Soccer notebook](../spark/peyman-soccer.ipynb)
+
+## Original handoff messages
 
 **Peyman**
 

@@ -40,6 +40,8 @@ Coverage uses `ok` for a verified match, `empty` for a completed search with no 
 
 ## Read a Kafka replay
 
+For the integrated soccer demo, root Compose runs the frozen Kafka replay, Spark aggregation and ClickHouse load automatically. Orlando verified 7,590 clean fills and identical serving results after the second startup. Use the commands below for a manual Spark replay or checkpoint check. [Quick start](../README.md#start-the-demo) · [Rehearsal](orlando.md#integrated-rehearsal)
+
 Start PySpark from the repository root with the [demo Kafka connector](../IMPLEMENTATION.md#demo-runtime). Once the producer has published the snapshot, point Spark at the broker and choose a working directory for that broker, topic and run. Reuse the directory on restart. Spark reads the available offsets, writes decoded rows to checkpointed Parquet, then checks the complete batch for replay duplicates and conflicting IDs.
 
 ```python
