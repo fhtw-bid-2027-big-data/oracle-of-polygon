@@ -1,7 +1,9 @@
 # Oracle of Polygon — Infra-Stack
 # API -> Kafka -> Spark -> ClickHouse -> Grafana
-# Start the demo broker with docker compose up -d --wait kafka.
+# Start the demo with docker compose up -d --build --wait.
 # Frozen inputs live under datasets/demo.
+
+name: oracle-of-polygon
 
 services:
 
@@ -86,6 +88,12 @@ services:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
   # --- ClickHouse (OLAP-Speicher) -----------------------------------------
   clickhouse:
@@ -105,6 +113,37 @@ services:
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ./clickhouse/init:/docker-entrypoint-initdb.d   # Schema-SQL beim ersten Start
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          clickhouse-client --host clickhouse --user "$${CLICKHOUSE_USER}"
+          --password "$${CLICKHOUSE_PASSWORD}" --query 'SELECT 1' > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  demo-load:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      CH_HOST: clickhouse
+      CH_PORT: "8123"
+      CH_USER: ${CH_USER:-oop}
+      CH_PASSWORD: ${CH_PASSWORD:-change_me}
+    volumes:
+      - ./ingest:/project/ingest:ro
+      - ./spark:/project/spark:ro
+      - ./datasets:/project/datasets:ro
+      - ./clickhouse:/project/clickhouse:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
 
   # --- Grafana (Dashboards, liest ClickHouse) -----------------------------
   grafana:
@@ -115,12 +154,23 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=${GF_USER:-admin}
       - GF_SECURITY_ADMIN_PASSWORD=${GF_PASSWORD:-change_me}
-      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource 4.25.0
+      - CLICKHOUSE_USER=${CH_USER:-oop}
+      - CLICKHOUSE_PASSWORD=${CH_PASSWORD:-change_me}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning   # Datasource + Dashboards
     depends_on:
-      - clickhouse
+      clickhouse:
+        condition: service_healthy
+      demo-load:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
 
 volumes:
   kafka_data:

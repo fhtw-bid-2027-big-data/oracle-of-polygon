@@ -1,0 +1,42 @@
+FROM apache/spark:3.5.1-java17-python3 AS spark
+FROM python:3.11-slim-bookworm
+
+COPY --from=spark /opt/java/openjdk /opt/java/openjdk
+COPY --from=spark /opt/spark /opt/spark
+
+ENV JAVA_HOME=/opt/java/openjdk \
+    SPARK_HOME=/opt/spark \
+    PYTHONPATH=/project:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip \
+    PYSPARK_PYTHON=/usr/local/bin/python \
+    PYSPARK_SUBMIT_ARGS="--master local[2] pyspark-shell" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN python -m pip install --no-cache-dir 'kafka-python==3.0.13' requests
+
+# Resolve dependencies with Spark and keep additional JARs on its offline classpath.
+RUN set -eu; \
+    printf '%s\n' \
+      '<ivysettings>' \
+      '  <settings defaultResolver="central"/>' \
+      '  <resolvers>' \
+      '    <ibiblio name="central" m2compatible="true" root="https://repo.maven.apache.org/maven2"/>' \
+      '  </resolvers>' \
+      '</ivysettings>' > /tmp/ivysettings.xml; \
+    printf '%s\n' 'from pyspark.sql import SparkSession' \
+      'spark = SparkSession.builder.appName("Demo build check").getOrCreate()' \
+      'assert spark.range(1).count() == 1' \
+      'spark.stop()' > /tmp/verify.py; \
+    "$SPARK_HOME/bin/spark-submit" --master 'local[2]' \
+      --conf spark.ui.enabled=false --conf spark.jars.ivy=/tmp/ivy \
+      --conf spark.jars.ivySettings=/tmp/ivysettings.xml \
+      --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 /tmp/verify.py; \
+    for artifact in /tmp/ivy/jars/*.jar; do \
+      name=${artifact##*/}; \
+      target="$SPARK_HOME/jars/${name#*_}"; \
+      if [ ! -f "$target" ]; then cp "$artifact" "$target"; fi; \
+    done; \
+    rm -rf /tmp/ivy /tmp/ivysettings.xml /tmp/verify.py
+
+WORKDIR /project
+CMD ["python", "-m", "ingest.start_demo"]
