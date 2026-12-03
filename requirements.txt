@@ -1,6 +1,6 @@
 # Ingest: API -> Kafka
 requests
-kafka-python
+kafka-python==3.0.13
 python-dotenv
 
 # Processing: Spark (Structured Streaming + MLlib)
@@ -13,6 +13,7 @@ clickhouse-connect
 pandas
 pyarrow
 scikit-learn
+ipykernel
 
 # Hinweis: Kafka, Spark, ClickHouse und Grafana laufen als Dienste
 # (docker-compose auf dem Cloud-Server), nicht ueber pip.

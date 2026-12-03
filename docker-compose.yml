@@ -1,8 +1,7 @@
 # Oracle of Polygon — Infra-Stack
 # API -> Kafka -> Spark -> ClickHouse -> Grafana
-# Start:  docker compose up -d
-# Laeuft auf dem Cloud-Server, damit das Team denselben Datenstand hat.
-# Grosse Rohdaten NICHT ins Repo — die leben in ClickHouse / Kafka.
+# Start the demo broker with docker compose up -d --wait kafka.
+# Frozen inputs live under datasets/demo.
 
 services:
 
@@ -24,9 +23,10 @@ services:
       - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
       - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_LOG_DIRS=/var/lib/kafka/data
       - CLUSTER_ID=oop-oracle-polygon-01
     volumes:
-      - kafka_data:/tmp/kraft-combined-logs
+      - kafka_data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
       interval: 15s
@@ -50,11 +50,10 @@ services:
   spark:
     image: apache/spark:3.5.1-java17-python3
     container_name: oop-spark
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark"]
     ports:
       - "8081:8080"   # Spark Master UI
       - "7077:7077"   # Spark Master
-    environment:
-      - SPARK_MODE=master
     volumes:
       - ./spark:/opt/jobs            # unsere Spark-Jobs (job.py)
     depends_on:
@@ -64,11 +63,16 @@ services:
   spark-worker:
     image: apache/spark:3.5.1-java17-python3
     container_name: oop-spark-worker
-    environment:
-      - SPARK_MODE=worker
-      - SPARK_MASTER_URL=spark://spark:7077
-      - SPARK_WORKER_MEMORY=2G
-      - SPARK_WORKER_CORES=2
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - --host
+      - spark-worker
+      - --cores
+      - "2"
+      - --memory
+      - 2G
+      - spark://spark:7077
     volumes:
       - ./spark:/opt/jobs
     depends_on:
