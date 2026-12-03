@@ -4,12 +4,12 @@ Read [the data exchange schedule](../IMPLEMENTATION.md) and [shared agent instru
 
 ## To do
 
-- [x] **ClickHouse.** Added six `ReplacingMergeTree` result tables with `Decimal(38,25)` and published per-run keys. Docker daemon started; `docker compose ps` confirmed the 24.8 ClickHouse container is healthy and running. Initialization created all six tables in the `oracle` database. Verified `spark-fixture-v2` twice through JSONEachRow: ranking 1, qualifying fills 3, crowd observations 2, calibration bins 5, crowd summary 1 and trade activity 5. [DDL](../clickhouse/init/001_fatih_results.sql) · [Example rows and keys](../datasets/fixtures/spark-output-examples.json)
+- [x] **ClickHouse.** Six `ReplacingMergeTree` tables use per-run keys and fixed-point spend. Event timestamps retain Spark's microsecond precision, and elapsed seconds accept Spark doubles. The initialization script covers new volumes. Apply the migration below to a volume initialized with the earlier schema. [DDL](../clickhouse/init/001_fatih_results.sql) · [Example rows and keys](../datasets/fixtures/spark-output-examples.json)
 - [x] **Trade activity.** Peyman's examples use one-hour UTC windows with key `(run_id, window_start_utc)`. Confirmed the interval and key in the shared Spark implementation and provisioned the panel. The five fixture windows total 7 fills and 22.97 in traded value. The window starting 22 November at 10:00 UTC has 2 fills worth 4.00. [Activity rows](../datasets/fixtures/spark-output-examples.json) · [Spark implementation](../spark/analytics.py)
 - [x] **First real lookup.** Read `ETHERSCAN_API_KEY` from the environment, get a few observed wallets from Orlando and verify the Etherscan V2 lookup on Polygon mainnet. Wallet `0x70889280ab106f3e298cb0f6cff634a95dad0086` returned `ok` with earliest USDC.e inbound at `2025-11-08T18:48:53Z` and block/transaction evidence. Status values and UTC JSON are implemented. [Adapter](../polygon/etherscan.py) · [Demo enrichment](../datasets/demo/demo-2026-12-03-soccer/wallet_enrichment.jsonl)
-- [x] **MongoDB.** Added the cache adapter and a Compose proposal with `MONGODB_URI`, `MONGODB_DATABASE`, lookup identity and retry-safe status handling. Tested `pymongo==4.15.5`; Docker/MongoDB runtime integration remains pending on Orlando's laptop. [Adapter](../polygon/cache.py) · [Compose proposal](../polygon/compose-mongo.yml) · [Dependencies](../polygon/requirements-fatih.txt)
-- [ ] **Exchange Wednesday and Thursday.** Request Peyman's real shortlist each time the selected snapshot changes. Produce one enrichment row per wallet and return the tracked file, counts and statuses. Peyman's fixture reports 2 requested, 1 matched and 1 missing. The missing wallet still appears in the ranking with null enrichment. Capture the source snapshot needed to replay the evidence. Make the frozen demo runnable without live Etherscan access.
-- [x] **Grafana.** Provisioned the ClickHouse datasource and four historical panels, with one-run wallet, activity, calibration and fill drill-down queries. Docker verified Grafana health and discovered the `Oracle of Polygon` dashboard at `/d/oracle-polygon/oracle-of-polygon`. The datasource now has the stable UID `clickhouse-main`. The `spark-fixture-v2` data is loaded, and the dashboard default run is set to that fixture. Real demo rows still require the Spark-to-ClickHouse sink. [Provisioning](../grafana/provisioning) · [Dashboard](../grafana/provisioning/dashboards/oracle.json)
+- [x] **MongoDB.** An enrichment document survived container recreation with MongoDB 8.0.38, `pymongo==4.15.5` and the named volume at `/data/db`. Keep connection settings in `MONGODB_URI` and `MONGODB_DATABASE`. [Adapter](../polygon/cache.py) · [Compose proposal](../polygon/compose-mongo.yml) · [Dependencies](../polygon/requirements-fatih.txt)
+- [x] **Shortlist handoff.** All 50 shortlisted wallets returned `ok`. The earliest observed transfer used pUSD for 32, USDC.e for 16 and USDC for 2. The tracked file also includes the separately verified FC Augsburg wallet for fill `:538`. The exported 51 rows allow offline replay. Live requests use the pUSD-aware cache definition, reuse verified transfers and retry previous empty or unsuccessful lookups. A mocked HTTP 429 exercised the CLI and verified that MongoDB and JSONL receive only a fixed error code. [Enrichment and source metadata](../datasets/demo/demo-2026-12-03-soccer/manifest.json) · [pUSD contract](https://docs.polymarket.com/resources/contracts)
+- [x] **Grafana.** The four panels open `demo-2026-12-03-soccer` over 21 November 15:00 UTC to 30 November 21:00 UTC at `/d/oracle-polygon/oracle-of-polygon`. The range includes the one-fill opening bucket. Grafana 11.2.0 queried the soccer results twice with overridden ClickHouse credentials. [Provisioning](../grafana/provisioning) · [Compose proposal](../grafana/compose-clickhouse.yml)
 - [ ] **Thursday afternoon.** Validate two replays with Orlando and Peyman. In the results notebook, show majority accuracy with the number of predictions, ties and markets missing a timely price. Connect the five Vs and four layers to measured results and limitations. Write the short runbook and rehearse the crowd-first walkthrough for an empty or weak wallet result.
 
 ### Spark fixture expectations for ClickHouse
@@ -26,6 +26,60 @@ Peyman's local ClickHouse 24.8.14.39 smoke test imported all six samples twice a
 | `trade_activity` | 5 | 7 fills worth 22.97 across the one-hour UTC windows. |
 
 Use the [edge fixture's four-wallet ranking](../datasets/fixtures/edges/manifest.json) to check the Grafana sort. Among the wallets with one qualifying market, `0xdddd…` at 0.40 sorts ahead of `0xaaaa…` and `0xbbbb…` at 0.30. The equal-spend wallets sort by address.
+
+## Serve the soccer snapshot
+
+Start the serving services from the repository root. Compose uses the same `CH_USER` and `CH_PASSWORD` for ClickHouse and Grafana. The MongoDB proposal is also usable on its own for live lookups.
+
+```bash
+docker compose -f docker-compose.yml -f grafana/compose-clickhouse.yml \
+  -f polygon/compose-mongo.yml up -d clickhouse grafana mongo
+```
+
+For a volume with the original ClickHouse schema, run the migration before importing. Replay the original Spark outputs to restore microseconds that earlier imports already truncated.
+
+```bash
+docker compose exec -T clickhouse sh -c \
+  'exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --multiquery' \
+  < clickhouse/migrations/001_enrichment_precision.sql
+```
+
+Export the six frames from Peyman's soccer notebook or the equivalent checkpointed Spark run. Use UTC with six fractional digits, and let Spark serialize elapsed seconds as a JSON number. Write the exports to ignored `data/` storage. [Soccer notebook](../spark/peyman-soccer.ipynb) · [Kafka replay setup](../README.md#replay-and-compare-both-analyses)
+
+```python
+frames = {
+    "wallet_ranking": ranked_wallets,
+    "qualifying_fills": qualifying_fills,
+    "crowd_observations": observations,
+    "calibration_bins": bins,
+    "crowd_summary": majority,
+    "trade_activity": activity,
+}
+spark.conf.set("spark.sql.session.timeZone", "UTC")
+for table, frame in frames.items():
+    (frame.write.mode("overwrite")
+        .option("timestampFormat", "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
+        .option("ignoreNullFields", "false")
+        .json(f"data/soccer-results/{table}"))
+```
+
+Load the completed output directories. For the retry check, rerun the insert and compare the rows using `FINAL` with `run_id = 'demo-2026-12-03-soccer'`.
+
+```bash
+for table in wallet_ranking qualifying_fills crowd_observations calibration_bins crowd_summary trade_activity; do
+  cat data/soccer-results/"$table"/part-*.json | docker compose exec -T clickhouse sh -c \
+    'exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" \
+     --date_time_input_format best_effort --query "INSERT INTO oracle.$1 FORMAT JSONEachRow"' sh "$table"
+done
+```
+
+The local check used Spark 3.5.1, Kafka 3.9.0 and ClickHouse 24.8.14.39. The frozen files produced 7,590 clean fills. A restarted Spark read of two Kafka publishes produced 15,180 raw rows and the same 7,590 clean fills. After a repeat insert and the Kafka result insert, all six `FINAL` result sets matched the initial load. They contained 13 ranked wallets, 24 qualifying fills, 25 crowd observations, 5 bins, 1 summary and 111 activity windows. ClickHouse retained the `:538` elapsed value of 33,232,784 seconds and the source close times down to the microsecond. The migration preserved the existing fixture rows in all six tables.
+
+All 13 qualifying wallets survived the enrichment join. Three have a verified lookup, including the separate Augsburg sample, and five qualifying fills have elapsed time from a prior observed transfer. The crowd had 17 correct predictions out of 24 and one tie. The serving check on Orlando's demo laptop remains pending.
+
+**Handoff for Orlando.** Merge the `mongo` service and `mongo_data` volume from the MongoDB proposal and the ClickHouse environment entries from the Grafana proposal into root Compose. The soccer manifest includes the updated enrichment checksum and source details. Apply the migration on a previously initialized demo volume.
+
+**Handoff for Peyman.** The seven-field enrichment schema is unchanged. `wallet_enrichment.jsonl` has 50 successful shortlist lookups and one additional Augsburg lookup. Use the existing run-scoped left joins. The qualifying drill-down for `:538` still has `seconds_since_inbound = 33232784`.
 
 ## Prompts to paste into your agent in order
 
