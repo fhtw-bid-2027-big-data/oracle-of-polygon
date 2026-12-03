@@ -2,8 +2,10 @@ import requests
 from kafka import KafkaProducer
 import json
 
+
+
 r = requests.get("https://gamma-api.polymarket.com/markets",
-                params={"closed": "false", "limit": 100})
+                params={"closed": "true", "limit": 20, "offset": 2000})
 
 r.raise_for_status()
 
@@ -21,7 +23,20 @@ producer = KafkaProducer(
 )
 
 for m in markets:
+    if not m.get("clobTokenIds"):
+        continue
+    outcomes = json.loads(m["outcomes"])
+    prices = json.loads(m["outcomePrices"])
     question_id = json.loads(m["clobTokenIds"])
+    winner_idx = None
+    for i, p in enumerate(prices):
+        if float(p) > 0.99:
+            winner_idx = i
+            break
+    if winner_idx is None:
+        continue
+    winner_token = question_id[winner_idx]
+    print(m["question"], "-> Gewinner:", outcomes[winner_idx], "Token:", winner_token)
     alle_trades = []
     for cid in question_id:
             cursor = None
@@ -37,6 +52,8 @@ for m in markets:
                 if not trades:
                     break
                 alle_trades.extend(trades)
+                if len(alle_trades) >= 2000:
+                    break
                 pag = result["pagination"]
                 if not pag.get("has_more"):
                      break
