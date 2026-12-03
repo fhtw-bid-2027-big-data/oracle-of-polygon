@@ -1608,7 +1608,7 @@
     "requests": "2.34.2",
     "pymongo": "4.15.5",
     "etherscan_v2": "v2",
-    "pymongo_cache": "polygon:chain137:etherscan-v2:tokentx:incoming-usdc-usdt:v1"
+    "pymongo_cache": "polygon:chain137:etherscan-v2:tokentx:incoming-usdc-usdt-pusd:v2"
   },
   "files": {
     "markets.jsonl": {
@@ -1627,9 +1627,30 @@
       "bytes": 3062519
     },
     "wallet_enrichment.jsonl": {
-      "rows": 1,
-      "sha256": "76f06b63b069fb579f7812cc19f7f724104063f5248351ca245419e0d5d71592",
-      "bytes": 345
+      "rows": 51,
+      "sha256": "eff53f0c3b13eb12f8a77ebdb17b00280a89ea606b9fa3f26562e87f8b9f563c",
+      "bytes": 17595
+    }
+  },
+  "wallet_enrichment": {
+    "source_route": "https://api.etherscan.io/v2/api",
+    "chain_id": 137,
+    "action": "tokentx",
+    "selection": "Earliest observed positive inbound transfer of Polygon USDC.e, USDC, USDT or pUSD from Etherscan's ascending results.",
+    "lookup_definition": "polygon:chain137:etherscan-v2:tokentx:incoming-usdc-usdt-pusd:v2",
+    "exported_utc": "2026-12-03T22:31:25Z",
+    "shortlist_file": "wallet_shortlist.csv",
+    "shortlist_rows": 50,
+    "shortlist_status_counts": {
+      "ok": 50
+    },
+    "extra_wallets": {
+      "0x70889280ab106f3e298cb0f6cff634a95dad0086": "FC Augsburg qualifying fill ending :538"
+    },
+    "runtime": {
+      "python": "3.14.2",
+      "requests": "2.34.2",
+      "pymongo": "4.15.5"
     }
   }
 }
