@@ -1,0 +1,62 @@
+{
+  "annotations": {"list": []},
+  "editable": false,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"showHeader": true},
+      "title": "Repeated winner purchases",
+      "type": "table",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT wallet, qualifying_markets, qualifying_fills, qualifying_spend, markets_traded, is_repeated, chain_id, earliest_inbound_utc, lookup_status FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id' ORDER BY qualifying_markets DESC, qualifying_spend DESC, wallet ASC"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {"showHeader": true},
+      "title": "Trade activity",
+      "type": "table",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT window_start_utc, window_end_utc, fill_count, traded_value FROM oracle.trade_activity FINAL WHERE run_id = '$run_id' AND window_start_utc >= toDateTime64('${__from:date:seconds}', 3, 'UTC') AND window_start_utc < toDateTime64('${__to:date:seconds}', 3, 'UTC') ORDER BY window_start_utc"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 9},
+      "id": 3,
+      "options": {"showHeader": true},
+      "title": "Crowd calibration",
+      "type": "table",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT price_bin, bin_lower, bin_upper, market_count, mean_yes_price, actual_yes_rate FROM oracle.calibration_bins FINAL WHERE run_id = '$run_id' ORDER BY price_bin"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 9},
+      "id": 4,
+      "options": {"showHeader": true},
+      "title": "Qualifying fill drill-down",
+      "type": "table",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT record_id, wallet, condition_id, question, price, size, spend, trade_utc, transaction_hash, earliest_inbound_utc, lookup_status FROM oracle.qualifying_fills FINAL WHERE run_id = '$run_id' ORDER BY trade_utc, record_id"}]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["oracle-of-polygon"],
+  "templating": {
+    "list": [{
+      "name": "run_id",
+      "type": "textbox",
+      "label": "Run ID",
+      "query": "spark-fixture-v2",
+      "current": {"text": "spark-fixture-v2", "value": "spark-fixture-v2"}
+    }]
+  },
+  "time": {"from": "2026-11-22T10:00:00Z", "to": "2026-11-23T13:00:00Z"},
+  "title": "Oracle of Polygon",
+  "uid": "oracle-polygon",
+  "version": 1
+}

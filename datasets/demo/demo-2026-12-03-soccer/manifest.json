@@ -1605,7 +1605,10 @@
   },
   "versions": {
     "python": "3.11.15",
-    "requests": "2.34.2"
+    "requests": "2.34.2",
+    "pymongo": "4.15.5",
+    "etherscan_v2": "v2",
+    "pymongo_cache": "polygon:chain137:etherscan-v2:tokentx:incoming-usdc-usdt:v1"
   },
   "files": {
     "markets.jsonl": {
@@ -1622,6 +1625,11 @@
       "rows": 7224,
       "sha256": "4111cbc7298123100b1fb16a8cfd8187f893bfb49e45ea20d82fd5764aa39fe7",
       "bytes": 3062519
+    },
+    "wallet_enrichment.jsonl": {
+      "rows": 1,
+      "sha256": "76f06b63b069fb579f7812cc19f7f724104063f5248351ca245419e0d5d71592",
+      "bytes": 345
     }
   }
 }
