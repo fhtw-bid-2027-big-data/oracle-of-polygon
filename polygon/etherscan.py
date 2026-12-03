@@ -1,8 +1,6 @@
 import os
 import time
 from datetime import datetime, timezone
-from typing import Iterable
-from urllib.parse import urlencode
 
 import requests
 
@@ -13,6 +11,15 @@ COLLATERAL_CONTRACTS = {
     "0x2791bca1f2de4661ed88a30c99a7a9449aa84174": "USDC.e",
     "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": "USDC",
     "0xc2132d05d31c914a87c6611c10748aeb04b58e8f": "USDT",
+    # https://docs.polymarket.com/resources/contracts
+    "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb": "pUSD",
+}
+
+API_ERROR_CODES = {
+    "rate limit": "api-rate-limit",
+    "invalid api key": "api-invalid-key",
+    "free api access is not supported": "api-chain-access",
+    "timeout": "api-timeout",
 }
 
 
@@ -36,20 +43,18 @@ def find_inbound_collateral(
     api_key: str | None = None,
     session: requests.Session | None = None,
     timeout: float = 30,
-    pause_seconds: float = 0.21,
+    pause_seconds: float = 0.35,
     page_size: int = 1000,
 ) -> dict:
     wallet = normalize_wallet(wallet)
-    api_key = api_key or os.getenv("ETHERSCAN_API_KEY")
+    if api_key is None:
+        api_key = os.getenv("ETHERSCAN_API_KEY")
     if not api_key:
         return enrichment_row(wallet, "error", evidence_ref="missing_api_key")
 
-    http = session or requests.Session()
-    page = 1
-    first_error = None
-    total_results = 0
+    http = session or requests
 
-    while page <= 1000:
+    for page in range(1, 1001):
         params = {
             "chainid": CHAIN_ID,
             "module": "account",
@@ -60,6 +65,8 @@ def find_inbound_collateral(
             "page": page,
             "offset": page_size,
         }
+        # Also pace single-page lookups across consecutive wallets in the CLI.
+        time.sleep(pause_seconds)
         try:
             response = http.get(
                 ETHERSCAN_V2_URL,
@@ -68,24 +75,42 @@ def find_inbound_collateral(
                 headers={"Accept": "application/json"},
             )
             response.raise_for_status()
+        except requests.HTTPError as error:
+            # Requests can include the API key in the exception text and URL.
+            status_code = error.response.status_code if error.response is not None else None
+            code = f"http-{status_code}" if isinstance(status_code, int) else "http-error"
+            return enrichment_row(wallet, "error", evidence_ref=f"etherscan-error:{code}")
+        except requests.Timeout:
+            return enrichment_row(wallet, "error", evidence_ref="etherscan-error:request-timeout")
+        except requests.RequestException:
+            return enrichment_row(wallet, "error", evidence_ref="etherscan-error:request-failed")
+
+        try:
             payload = response.json()
-        except (requests.RequestException, ValueError) as exc:
-            first_error = str(exc)
-            break
+        except ValueError:
+            return enrichment_row(wallet, "error", evidence_ref="etherscan-error:invalid-json")
+        if not isinstance(payload, dict):
+            return enrichment_row(wallet, "error", evidence_ref="etherscan-error:invalid-response")
 
         status = str(payload.get("status", ""))
-        message = str(payload.get("message", "")).lower()
+        results = payload.get("result")
         if status != "1":
-            if "no transactions found" in message or "no transactions" in message:
+            message = str(payload.get("message", "")).strip().lower()
+            detail = results.strip().lower() if isinstance(results, str) else ""
+            if message in ("no transactions found", "no transactions"):
                 return enrichment_row(wallet, "empty")
-            first_error = message or "Etherscan API returned a non-success status"
-            break
+            code = next(
+                (
+                    code
+                    for phrase, code in API_ERROR_CODES.items()
+                    if phrase in detail or phrase in message
+                ),
+                "api-error",
+            )
+            return enrichment_row(wallet, "error", evidence_ref=f"etherscan-error:{code}")
 
-        results = payload.get("result") or []
         if not isinstance(results, list):
-            first_error = "unexpected Etherscan result shape"
-            break
-        total_results += len(results)
+            return enrichment_row(wallet, "error", evidence_ref="etherscan-error:invalid-results")
 
         for transfer in results:
             if str(transfer.get("to", "")).lower() != wallet:
@@ -115,14 +140,8 @@ def find_inbound_collateral(
 
         if len(results) < page_size:
             return enrichment_row(wallet, "empty")
-        page += 1
-        time.sleep(pause_seconds)
 
-    if first_error:
-        return enrichment_row(wallet, "error", evidence_ref=f"etherscan-error:{first_error}")
-    if total_results:
-        return enrichment_row(wallet, "incomplete")
-    return enrichment_row(wallet, "empty")
+    return enrichment_row(wallet, "incomplete")
 
 
 def enrichment_row(

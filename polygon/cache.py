@@ -1,14 +1,11 @@
 import os
-from typing import Iterable
 
 from pymongo import MongoClient
 
+from polygon.etherscan import CHAIN_ID, normalize_wallet
 
-LOOKUP_DEFINITION = "polygon:chain137:etherscan-v2:tokentx:incoming-usdc-usdt:v1"
 
-
-def normalize_wallet(wallet: str) -> str:
-    return wallet.strip().lower()
+LOOKUP_DEFINITION = "polygon:chain137:etherscan-v2:tokentx:incoming-usdc-usdt-pusd:v2"
 
 
 class EnrichmentCache:
@@ -36,7 +33,7 @@ class EnrichmentCache:
     def get(self, wallet: str) -> dict | None:
         return self.collection.find_one(
             {
-                "chain_id": 137,
+                "chain_id": CHAIN_ID,
                 "wallet": normalize_wallet(wallet),
                 "lookup_definition": LOOKUP_DEFINITION,
             },
@@ -45,7 +42,7 @@ class EnrichmentCache:
 
     def put(self, row: dict) -> None:
         document = dict(row)
-        document["chain_id"] = 137
+        document["chain_id"] = CHAIN_ID
         document["wallet"] = normalize_wallet(document["wallet"])
         document["lookup_definition"] = LOOKUP_DEFINITION
         self.collection.replace_one(

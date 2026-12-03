@@ -9,8 +9,8 @@ from dotenv import load_dotenv
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from polygon.cache import EnrichmentCache, LOOKUP_DEFINITION
-from polygon.etherscan import find_inbound_collateral
+from polygon.cache import EnrichmentCache
+from polygon.etherscan import enrichment_row, find_inbound_collateral, normalize_wallet
 
 
 def read_wallets(path: Path) -> list[str]:
@@ -28,7 +28,7 @@ def read_wallets(path: Path) -> list[str]:
                 for line in handle
                 if line.strip()
             ]
-    return list(dict.fromkeys(wallets))
+    return list(dict.fromkeys(normalize_wallet(wallet) for wallet in wallets))
 
 
 def main() -> int:
@@ -36,7 +36,11 @@ def main() -> int:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--wallets", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--live", action="store_true")
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Query Etherscan for wallets without a verified transfer in the current cache.",
+    )
     args = parser.parse_args()
 
     load_dotenv()
@@ -44,47 +48,27 @@ def main() -> int:
     cache = None
     try:
         cache = EnrichmentCache()
-        cache.client.admin.command("ping")
     except Exception:
         cache = None
 
     rows = []
     for wallet in wallets:
-        if cache:
-            cached = cache.get(wallet)
-            if cached and cached.get("lookup_status") in ("ok", "empty"):
-                row = {
-                    key: cached.get(key)
-                    for key in (
-                        "wallet",
-                        "chain_id",
-                        "earliest_inbound_utc",
-                        "collateral_contract",
-                        "evidence_ref",
-                        "lookup_status",
-                    )
-                }
-            else:
-                row = find_inbound_collateral(wallet) if args.live else {
-                    "run_id": args.run_id,
-                    "wallet": wallet.strip().lower(),
-                    "chain_id": 137,
-                    "earliest_inbound_utc": None,
-                    "collateral_contract": None,
-                    "evidence_ref": "live_lookup_not_requested",
-                    "lookup_status": "incomplete",
-                }
+        cached = cache.get(wallet) if cache else None
+        cached_status = cached.get("lookup_status") if cached else None
+        if cached_status == "ok" or (cached_status == "empty" and not args.live):
+            row = enrichment_row(
+                wallet,
+                cached_status,
+                earliest_inbound_utc=cached.get("earliest_inbound_utc"),
+                collateral_contract=cached.get("collateral_contract"),
+                evidence_ref=cached.get("evidence_ref"),
+            )
+        elif args.live:
+            row = find_inbound_collateral(wallet)
+            if cache:
                 cache.put(row)
         else:
-            row = find_inbound_collateral(wallet) if args.live else {
-                "run_id": args.run_id,
-                "wallet": wallet.strip().lower(),
-                "chain_id": 137,
-                "earliest_inbound_utc": None,
-                "collateral_contract": None,
-                "evidence_ref": "live_lookup_not_requested",
-                "lookup_status": "incomplete",
-            }
+            row = enrichment_row(wallet, "incomplete", evidence_ref="live_lookup_not_requested")
         row["run_id"] = args.run_id
         rows.append(row)
 
