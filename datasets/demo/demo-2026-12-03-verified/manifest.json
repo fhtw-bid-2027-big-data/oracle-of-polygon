@@ -1,0 +1,387 @@
+{
+  "run_id": "demo-2026-12-03-verified",
+  "dataset_kind": "real",
+  "retrieved_utc": "2026-12-03T19:43:57.368588Z",
+  "source": {
+    "routes": [
+      "https://gamma-api.polymarket.com/markets",
+      "https://clob.polymarket.com/markets/{condition_id}",
+      "https://data-api.polymarket.com/v2/resolutions",
+      "https://data-api.polymarket.com/v2/trades",
+      "https://data-api.polymarket.com/v2/prices-history"
+    ],
+    "requested_slugs": [
+      "por-por-spo-2026-11-29-spo",
+      "lal-rso-sev-2026-11-29-draw",
+      "sea-com-juv-2026-11-29-draw",
+      "fl1-lyo-asm-2026-11-29-asm",
+      "gre1-aek-paok-2026-11-29-aek"
+    ],
+    "required_non_crypto_scope_tags": [
+      "Soccer"
+    ],
+    "closed": true,
+    "trade_query": {
+      "taker_only": true,
+      "limit": 1000
+    },
+    "trade_feed_bounds": "Per-condition API history window and default minimum size of 0.01 shares.",
+    "close_basis": "Gamma recorded closedTime, corroborated by closed and non-accepting Gamma/CLOB states and by checking all returned trade times. An earlier CLOB suspension time is unavailable.",
+    "cached_response_retrieval_utc": [
+      "2026-12-03T19:43:54.080104Z",
+      "2026-12-03T19:43:57.350829Z"
+    ]
+  },
+  "selection_period_utc": {
+    "first_market_close": "2026-11-29T21:52:43Z",
+    "last_market_close": "2026-11-30T00:35:46Z",
+    "first_trade": "2026-11-21T21:40:32Z",
+    "last_trade": "2026-11-29T23:16:40Z"
+  },
+  "analysis_rules": {
+    "max_buy_price": 0.3,
+    "hours_before_close": 24,
+    "freshness_hours": 24,
+    "repeated_markets": 2
+  },
+  "crowd_price_source": "prices_history",
+  "coverage": {
+    "eligible_markets": 5,
+    "with_timely_yes_trade": 4,
+    "with_selected_timely_yes_price": 5,
+    "conditions_with_timely_yes_trade": [
+      "0x784bd139514fb6617f3ce3b5d79a057c64eda374f07d7ddc56cf1b7a86711931",
+      "0x8307238b262744c6b906bc39cccc212fa772dc192f05a00c49a4b7cbb7861527",
+      "0x788452d37f57c438acfe45b36f95111ad660aa64fd273d612a4f0cd154d33835",
+      "0x6b00522344538f94f2737edf0fde4f04cbdbdea2dec4d8e461b936e89fe86bdd"
+    ],
+    "conditions_with_selected_timely_yes_price": [
+      "0x784bd139514fb6617f3ce3b5d79a057c64eda374f07d7ddc56cf1b7a86711931",
+      "0x9e8167f3d5b308578c6581cf060f592d6016acc8df15b798db45dbd0552e8fc5",
+      "0x8307238b262744c6b906bc39cccc212fa772dc192f05a00c49a4b7cbb7861527",
+      "0x788452d37f57c438acfe45b36f95111ad660aa64fd273d612a4f0cd154d33835",
+      "0x6b00522344538f94f2737edf0fde4f04cbdbdea2dec4d8e461b936e89fe86bdd"
+    ],
+    "observed_wallets": 554
+  },
+  "market_evidence": {
+    "0x784bd139514fb6617f3ce3b5d79a057c64eda374f07d7ddc56cf1b7a86711931": {
+      "gamma_id": "7239231",
+      "slug": "por-por-spo-2026-11-29-spo",
+      "clob_tags": [
+        "Sports",
+        "Soccer",
+        "Games",
+        "Primeira Liga"
+      ],
+      "gamma_outcomes_in_order": [
+        "yes",
+        "no"
+      ],
+      "gamma_token_ids_in_order": [
+        "77572818611989175273564103019830963943282200825741800494095322442221161855445",
+        "21654368712872459058210186331524579716801961259090921072164497936872267194849"
+      ],
+      "clob_winner_token_id": "21654368712872459058210186331524579716801961259090921072164497936872267194849",
+      "close": {
+        "field": "Gamma.closedTime",
+        "raw": "2026-11-30 00:35:46+00",
+        "gamma_closed": true,
+        "gamma_accepting_orders": false,
+        "clob_closed": true,
+        "clob_accepting_orders": false,
+        "scheduled_end_for_reference": "2026-11-29T20:30:00Z"
+      },
+      "resolution": {
+        "status": "resolved",
+        "payouts": [
+          0,
+          1000000
+        ],
+        "resolved_at": "2026-11-30T00:37:18Z",
+        "resolved_block": 98195704,
+        "resolution_source": "reported",
+        "transaction_hash": ""
+      },
+      "price_history": {
+        "pages": 1,
+        "query": {
+          "token_id": "77572818611989175273564103019830963943282200825741800494095322442221161855445",
+          "start": 1795826146,
+          "end": 1795912547
+        },
+        "returned_bucket_seconds": [
+          0,
+          300
+        ]
+      },
+      "trade_pagination": {
+        "complete": true,
+        "page_rows": [
+          204
+        ]
+      },
+      "latest_trade_utc": "2026-11-29T23:16:40Z"
+    },
+    "0x9e8167f3d5b308578c6581cf060f592d6016acc8df15b798db45dbd0552e8fc5": {
+      "gamma_id": "7238590",
+      "slug": "lal-rso-sev-2026-11-29-draw",
+      "clob_tags": [
+        "Sports",
+        "La Liga",
+        "Soccer",
+        "Games"
+      ],
+      "gamma_outcomes_in_order": [
+        "yes",
+        "no"
+      ],
+      "gamma_token_ids_in_order": [
+        "34324528756612244876509712860372276651051265110935381835845397336560656123675",
+        "96745805657984835486562641019562771910887929650192453524600609926871726609551"
+      ],
+      "clob_winner_token_id": "96745805657984835486562641019562771910887929650192453524600609926871726609551",
+      "close": {
+        "field": "Gamma.closedTime",
+        "raw": "2026-11-29 22:19:35.092804+00",
+        "gamma_closed": true,
+        "gamma_accepting_orders": false,
+        "clob_closed": true,
+        "clob_accepting_orders": false,
+        "scheduled_end_for_reference": "2026-11-29T20:00:00Z"
+      },
+      "resolution": {
+        "status": "resolved",
+        "payouts": [
+          0,
+          1000000
+        ],
+        "resolved_at": "2026-11-29T22:20:16Z",
+        "resolved_block": 98190223,
+        "resolution_source": "reported",
+        "transaction_hash": ""
+      },
+      "price_history": {
+        "pages": 1,
+        "query": {
+          "token_id": "34324528756612244876509712860372276651051265110935381835845397336560656123675",
+          "start": 1795817975,
+          "end": 1795904376
+        },
+        "returned_bucket_seconds": [
+          0,
+          300
+        ]
+      },
+      "trade_pagination": {
+        "complete": true,
+        "page_rows": [
+          483
+        ]
+      },
+      "latest_trade_utc": "2026-11-29T22:01:50Z"
+    },
+    "0x8307238b262744c6b906bc39cccc212fa772dc192f05a00c49a4b7cbb7861527": {
+      "gamma_id": "7239093",
+      "slug": "sea-com-juv-2026-11-29-draw",
+      "clob_tags": [
+        "Sports",
+        "Soccer",
+        "Games",
+        "sea"
+      ],
+      "gamma_outcomes_in_order": [
+        "yes",
+        "no"
+      ],
+      "gamma_token_ids_in_order": [
+        "104723229522422490493457934726811926066932212532052095337706497685078331282564",
+        "48581312460797241600234149137380239701678792066057023808603230417449128082474"
+      ],
+      "clob_winner_token_id": "48581312460797241600234149137380239701678792066057023808603230417449128082474",
+      "close": {
+        "field": "Gamma.closedTime",
+        "raw": "2026-11-29 21:52:43+00",
+        "gamma_closed": true,
+        "gamma_accepting_orders": false,
+        "clob_closed": true,
+        "clob_accepting_orders": false,
+        "scheduled_end_for_reference": "2026-11-29T19:45:00Z"
+      },
+      "resolution": {
+        "status": "resolved",
+        "payouts": [
+          0,
+          1000000
+        ],
+        "resolved_at": "2026-11-29T21:54:17Z",
+        "resolved_block": 98189184,
+        "resolution_source": "reported",
+        "transaction_hash": ""
+      },
+      "price_history": {
+        "pages": 1,
+        "query": {
+          "token_id": "104723229522422490493457934726811926066932212532052095337706497685078331282564",
+          "start": 1795816363,
+          "end": 1795902764
+        },
+        "returned_bucket_seconds": [
+          0,
+          300
+        ]
+      },
+      "trade_pagination": {
+        "complete": true,
+        "page_rows": [
+          360
+        ]
+      },
+      "latest_trade_utc": "2026-11-29T21:34:43Z"
+    },
+    "0x788452d37f57c438acfe45b36f95111ad660aa64fd273d612a4f0cd154d33835": {
+      "gamma_id": "7238855",
+      "slug": "fl1-lyo-asm-2026-11-29-asm",
+      "clob_tags": [
+        "Sports",
+        "Soccer",
+        "Games",
+        "Ligue 1"
+      ],
+      "gamma_outcomes_in_order": [
+        "yes",
+        "no"
+      ],
+      "gamma_token_ids_in_order": [
+        "17629467671124276492131866222757843082905160507701692643963604505803311816999",
+        "34318709805558558424106621484684399013998089709676499690667380452468434354326"
+      ],
+      "clob_winner_token_id": "17629467671124276492131866222757843082905160507701692643963604505803311816999",
+      "close": {
+        "field": "Gamma.closedTime",
+        "raw": "2026-11-29 22:02:05+00",
+        "gamma_closed": true,
+        "gamma_accepting_orders": false,
+        "clob_closed": true,
+        "clob_accepting_orders": false,
+        "scheduled_end_for_reference": "2026-11-29T19:45:00Z"
+      },
+      "resolution": {
+        "status": "resolved",
+        "payouts": [
+          1000000,
+          0
+        ],
+        "resolved_at": "2026-11-29T22:03:34Z",
+        "resolved_block": 98189555,
+        "resolution_source": "reported",
+        "transaction_hash": ""
+      },
+      "price_history": {
+        "pages": 1,
+        "query": {
+          "token_id": "17629467671124276492131866222757843082905160507701692643963604505803311816999",
+          "start": 1795816925,
+          "end": 1795903326
+        },
+        "returned_bucket_seconds": [
+          0,
+          300
+        ]
+      },
+      "trade_pagination": {
+        "complete": true,
+        "page_rows": [
+          695
+        ]
+      },
+      "latest_trade_utc": "2026-11-29T21:55:58Z"
+    },
+    "0x6b00522344538f94f2737edf0fde4f04cbdbdea2dec4d8e461b936e89fe86bdd": {
+      "gamma_id": "7275281",
+      "slug": "gre1-aek-paok-2026-11-29-aek",
+      "clob_tags": [
+        "Sports",
+        "Soccer",
+        "Games",
+        "Greece Super League"
+      ],
+      "gamma_outcomes_in_order": [
+        "yes",
+        "no"
+      ],
+      "gamma_token_ids_in_order": [
+        "40243230749727390627823872051819336934612371558715935665482288441748421520973",
+        "101606835554240912248682870624661804593327320559277630380545499468592328195763"
+      ],
+      "clob_winner_token_id": "40243230749727390627823872051819336934612371558715935665482288441748421520973",
+      "close": {
+        "field": "Gamma.closedTime",
+        "raw": "2026-11-29 22:58:51.964165+00",
+        "gamma_closed": true,
+        "gamma_accepting_orders": false,
+        "clob_closed": true,
+        "clob_accepting_orders": false,
+        "scheduled_end_for_reference": "2026-11-29T19:00:00Z"
+      },
+      "resolution": {
+        "status": "resolved",
+        "payouts": [
+          1000000,
+          0
+        ],
+        "resolved_at": "2026-11-29T22:59:33Z",
+        "resolved_block": 98191794,
+        "resolution_source": "reported",
+        "transaction_hash": ""
+      },
+      "price_history": {
+        "pages": 1,
+        "query": {
+          "token_id": "40243230749727390627823872051819336934612371558715935665482288441748421520973",
+          "start": 1795820331,
+          "end": 1795906732
+        },
+        "returned_bucket_seconds": [
+          0,
+          300
+        ]
+      },
+      "trade_pagination": {
+        "complete": true,
+        "page_rows": [
+          170
+        ]
+      },
+      "latest_trade_utc": "2026-11-29T22:09:53Z"
+    }
+  },
+  "shared_transaction_source_reread": null,
+  "exclusions": [],
+  "units": {
+    "timestamps": "UTC",
+    "prices": "collateral per share",
+    "size": "shares"
+  },
+  "versions": {
+    "python": "3.14.2",
+    "requests": "2.34.2"
+  },
+  "files": {
+    "markets.jsonl": {
+      "rows": 5,
+      "sha256": "55feea422825fbe9c70fba84df2a829c40314b797990f16193e50573f078c6bc",
+      "bytes": 2650
+    },
+    "trades.jsonl": {
+      "rows": 1912,
+      "sha256": "ab2a21cc6717b79f14dded6263c8e230eae0113bd43b80729658d1bd1c2c3de9",
+      "bytes": 921934
+    },
+    "prices.jsonl": {
+      "rows": 1445,
+      "sha256": "d6d20716ef0767d38d9d6284f4e2ba6ef97380ef9de0e3bc54c48531d6806070",
+      "bytes": 613098
+    }
+  }
+}
