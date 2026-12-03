@@ -51,11 +51,12 @@
       "name": "run_id",
       "type": "textbox",
       "label": "Run ID",
-      "query": "spark-fixture-v2",
-      "current": {"text": "spark-fixture-v2", "value": "spark-fixture-v2"}
+      "query": "demo-2026-12-03-soccer",
+      "current": {"text": "demo-2026-12-03-soccer", "value": "demo-2026-12-03-soccer"}
     }]
   },
-  "time": {"from": "2026-11-22T10:00:00Z", "to": "2026-11-23T13:00:00Z"},
+  "time": {"from": "2026-11-21T15:00:00Z", "to": "2026-11-30T21:00:00Z"},
+  "timezone": "utc",
   "title": "Oracle of Polygon",
   "uid": "oracle-polygon",
   "version": 1

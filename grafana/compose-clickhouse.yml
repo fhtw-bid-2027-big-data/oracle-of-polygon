@@ -1,0 +1,5 @@
+services:
+  grafana:
+    environment:
+      CLICKHOUSE_USER: ${CH_USER:-oop}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD:-change_me}

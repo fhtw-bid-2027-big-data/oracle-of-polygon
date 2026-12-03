@@ -11,7 +11,7 @@ datasources:
       host: clickhouse
       port: 8123
       protocol: http
-      username: oop
+      username: $CLICKHOUSE_USER
       defaultDatabase: oracle
     secureJsonData:
-      password: change_me
+      password: $CLICKHOUSE_PASSWORD
