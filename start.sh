@@ -63,15 +63,22 @@ KAFKA_URL="http://localhost:8080/ui/clusters/oop/all-topics/trades-$DEMO_RUN/mes
 
 echo
 echo "==> Dashboards, Login admin / ${GF_PASSWORD:-change_me}"
-echo "    Demo-Lauf, 25 Spiele"
-echo "    Grosser Lauf, 331 Spiele"
-echo "    Auffaellige Wallets"
-echo "    Kafka UI"
+echo
+echo "  Demo-Lauf, 25 Spiele"
+echo "  $DEMO_URL"
+echo
+echo "  Grosser Lauf, 331 Spiele"
+echo "  $WIDE_URL"
+echo
+echo "  Auffaellige Wallets"
+echo "  $WALLET_URL"
+echo
+echo "  Kafka UI"
+echo "  $KAFKA_URL"
+echo
 
 if [ "${1:-}" != "--no-open" ]; then
   for url in "$DEMO_URL" "$WIDE_URL" "$WALLET_URL" "$KAFKA_URL"; do
     open_url "$url"
   done
-else
-  printf '%s\n' "$DEMO_URL" "$WIDE_URL" "$WALLET_URL" "$KAFKA_URL"
 fi
