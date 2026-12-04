@@ -14,6 +14,8 @@ Compose starts Kafka, Spark, MongoDB and ClickHouse. The loader seeds MongoDB wi
 
 When startup finishes, open the [Oracle of Polygon dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon). The one-shot `demo-load` container exits with code 0 after loading the six result tables. Use `docker compose logs demo-load` to see the clean fill count and table counts. Grafana reads `GF_USER` and `GF_PASSWORD` from the local Compose environment. [Environment template](.env.example) · [Rehearsal record](docs/orlando.md#integrated-rehearsal)
 
+The dashboard opens the soccer run in its historical UTC window. Start with the crowd summary and the two charts for calibration and outcomes, then use hourly activity to show the match-day surge. [Panel checks](docs/fatih.md#dashboard-panels) · [10-minute walkthrough](docs/fatih.md#10-minute-crowd-first-walkthrough)
+
 ## Set up a local development runtime
 
 Use Python 3.11, Java 17 and Spark 3.5.1 with Scala 2.12. Run the commands from the repository root.
