@@ -1,0 +1,338 @@
+{
+  "uid": "auffaellige-wallets",
+  "title": "Auffällige Wallets",
+  "tags": [
+    "oracle-of-polygon"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "editable": true,
+  "time": {
+    "from": "2026-11-18T21:00:00.000Z",
+    "to": "2026-12-02T05:00:00.000Z"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run_id",
+        "label": "Run ID",
+        "type": "textbox",
+        "query": "wide-2026-12-04-soccer",
+        "current": {
+          "text": "wide-2026-12-04-soccer",
+          "value": "wide-2026-12-04-soccer"
+        },
+        "options": []
+      },
+      {
+        "name": "min_trades",
+        "label": "Mindestens gehandelte Märkte",
+        "type": "textbox",
+        "query": "5",
+        "current": {
+          "text": "5",
+          "value": "5"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "Wie dieses Dashboard zu lesen ist",
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Die Hauptrangliste sortiert nach der **Anzahl** auffälliger Märkte. Das bevorzugt Vielhändler: Wer in 322 von 331 Märkten handelt, trifft zwangsläufig irgendwann früh und billig richtig.\n\nHier wird zusätzlich die **Auffällig-Quote** gezeigt: auffällige Märkte geteilt durch insgesamt gehandelte Märkte. Das ist **nicht** die Gewinnquote. Gezählt wird nur, wo alle vier Bedingungen zutrafen: Kauf, auf den späteren Gewinner, höchstens 0,30 USD je Anteil, mindestens 24 Stunden vor Schluss. Ein überzeugender Verdachtsfall braucht **beides**: eine hohe Quote **und** genug gehandelte Märkte, damit die Quote nicht aus zwei Zufallstreffern besteht.\n\nMit *Mindestens gehandelte Märkte* oben filterst du Wallets mit zu kleiner Stichprobe weg. Standard ist 5.\n\n**Einheiten:** Alle Beträge sind **US-Dollar**. Auf Polymarket wird mit Dollar-Stablecoins gehandelt (USDC, USDC.e, USDT, pUSD), nicht mit Euro. *Preis je Anteil* liegt zwischen 0 und 1 USD und ist zugleich die Wahrscheinlichkeit, die der Markt dem Ausgang gibt. *Eingesetzt* ist Preis mal Anteile."
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Übersicht",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-main"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": 1,
+          "rawSql": "SELECT count() AS `Wallets gesamt`, countIf(is_repeated) AS `Mehrfach auffällig`, countIf(is_repeated AND markets_traded >= toUInt32($min_trades)) AS `Davon mit genug Handel`, max(markets_traded) AS `Meiste gehandelte Märkte` FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id'"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Verdachtsrangliste, sortiert nach Auffällig-Quote",
+      "description": "Nur Wallets die in mindestens zwei Märkten auffällig waren und mindestens $min_trades Märkte gehandelt haben.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-main"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Auffällig-Quote %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eingesetzt (USD)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": 1,
+          "rawSql": "SELECT wallet AS `Wallet`, qualifying_markets AS `Auffällige Märkte`, markets_traded AS `Gehandelte Märkte`, round(qualifying_markets / markets_traded * 100, 1) AS `Auffällig-Quote %`, qualifying_fills AS `Auffällige Käufe`, round(toFloat64(qualifying_spend), 2) AS `Eingesetzt (USD)`, lookup_status AS `Blockchain` FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id' AND is_repeated AND markets_traded >= toUInt32($min_trades) ORDER BY `Auffällig-Quote %` DESC, `Auffällige Märkte` DESC, wallet ASC"
+        }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Auffällig-Quote der Kandidaten",
+      "description": "Je höher der Balken, desto öfter war diese Wallet auffällig gemessen an ihrer Handelsaktivität.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-main"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xTickLabelRotation": 0,
+        "showValue": "always",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": 1,
+          "rawSql": "SELECT concat(substring(wallet, 1, 10), '…') AS `Wallet`, round(qualifying_markets / markets_traded * 100, 1) AS `Auffällig-Quote` FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id' AND is_repeated AND markets_traded >= toUInt32($min_trades) ORDER BY `Auffällig-Quote` DESC, qualifying_markets DESC LIMIT 15"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Vielhändler zum Vergleich",
+      "description": "Die aktivsten Wallets. Hohe Zahl auffälliger Märkte bei sehr niedriger Quote spricht für Masse statt Vorwissen.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-main"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Auffällig-Quote %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": 1,
+          "rawSql": "SELECT wallet AS `Wallet`, markets_traded AS `Gehandelte Märkte`, qualifying_markets AS `Auffällige Märkte`, round(qualifying_markets / markets_traded * 100, 1) AS `Auffällig-Quote %` FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id' ORDER BY markets_traded DESC LIMIT 10"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Die einzelnen auffälligen Käufe",
+      "description": "Jeder Kauf der unter die Regel fällt: auf den späteren Gewinner, höchstens 0,30, mindestens 24 Stunden vor Schluss.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-main"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Preis je Anteil (USD)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eingesetzt (USD)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": 1,
+          "rawSql": "SELECT f.trade_utc AS `Zeitpunkt`, f.question AS `Spiel`, f.wallet AS `Wallet`, f.price AS `Preis je Anteil (USD)`, f.size AS `Anteile (Stück)`, round(toFloat64(f.spend), 2) AS `Eingesetzt (USD)`, dateDiff('hour', f.trade_utc, f.close_utc) AS `Stunden vor Schluss` FROM oracle.qualifying_fills AS f FINAL INNER JOIN (SELECT wallet FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id' AND is_repeated AND markets_traded >= toUInt32($min_trades)) AS r ON f.wallet = r.wallet WHERE f.run_id = '$run_id' ORDER BY f.wallet ASC, f.trade_utc ASC"
+        }
+      ]
+    }
+  ]
+}
