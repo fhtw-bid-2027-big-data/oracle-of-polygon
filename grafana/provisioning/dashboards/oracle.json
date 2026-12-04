@@ -54,23 +54,85 @@
     },
     {
       "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "description": "Markets by majority-prediction result. A Yes price of exactly 50% is a tie.",
+      "fieldConfig": {
+        "defaults": {"unit": "none", "min": 0, "decimals": 0, "custom": {"fillOpacity": 85, "lineWidth": 0}},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "Correct"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}}]},
+          {"matcher": {"id": "byName", "options": "Incorrect"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}}]},
+          {"matcher": {"id": "byName", "options": "Tie"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "gray"}}]}
+        ]
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 13},
+      "id": 6,
+      "options": {
+        "xField": "Price bin",
+        "orientation": "vertical",
+        "groupWidth": 0.65,
+        "barWidth": 0.8,
+        "showValue": "never",
+        "stacking": "normal",
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "title": "Crowd outcomes by price bin",
+      "type": "barchart",
+      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT concat(toString(price_bin * 20), '–', if(price_bin = 4, '', '<'), toString((price_bin + 1) * 20), '%') AS \"Price bin\", correct AS \"Correct\", incorrect AS \"Incorrect\", ties AS \"Tie\" FROM (SELECT price_bin, countIf(majority_correct = true) AS correct, countIf(majority_correct = false) AS incorrect, countIf(isNull(majority_correct)) AS ties FROM oracle.crowd_observations FINAL WHERE run_id = '$run_id' GROUP BY price_bin ORDER BY price_bin WITH FILL FROM 0 TO 5 STEP 1) ORDER BY price_bin"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
+      "description": "Hourly UTC buckets. Hours between the first and last observed buckets with zero fills contribute zero traded value.",
+      "fieldConfig": {
+        "defaults": {"min": 0, "custom": {"axisCenteredZero": false, "showPoints": "never", "spanNulls": false}},
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Fills"},
+            "properties": [
+              {"id": "unit", "value": "none"},
+              {"id": "decimals", "value": 0},
+              {"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}},
+              {"id": "custom.axisPlacement", "value": "left"},
+              {"id": "custom.axisLabel", "value": "Fills / hour"},
+              {"id": "custom.drawStyle", "value": "bars"},
+              {"id": "custom.barAlignment", "value": 1},
+              {"id": "custom.fillOpacity", "value": 55},
+              {"id": "custom.lineWidth", "value": 0}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Traded value"},
+            "properties": [
+              {"id": "unit", "value": "short"},
+              {"id": "decimals", "value": 2},
+              {"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}},
+              {"id": "custom.axisPlacement", "value": "right"},
+              {"id": "custom.axisLabel", "value": "Traded value / hour"},
+              {"id": "custom.drawStyle", "value": "line"},
+              {"id": "custom.lineWidth", "value": 2},
+              {"id": "custom.fillOpacity", "value": 0}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 21},
+      "id": 2,
+      "options": {
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "title": "Trade activity",
+      "type": "timeseries",
+      "targets": [{"refId": "A", "format": 0, "rawSql": "SELECT window_start_utc AS time, fill_count AS \"Fills\", toFloat64(traded_value) AS \"Traded value\" FROM oracle.trade_activity FINAL WHERE run_id = '$run_id' AND window_start_utc >= toDateTime64('${__from:date:seconds}', 3, 'UTC') AND window_start_utc < toDateTime64('${__to:date:seconds}', 3, 'UTC') ORDER BY time WITH FILL STEP INTERVAL 1 HOUR"}]
+    },
+    {
+      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
       "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 13},
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 31},
       "id": 1,
       "options": {"showHeader": true},
       "title": "Repeated winner purchases",
       "type": "table",
       "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT wallet, qualifying_markets, qualifying_fills, qualifying_spend, markets_traded, is_repeated, chain_id, earliest_inbound_utc, lookup_status FROM oracle.wallet_ranking FINAL WHERE run_id = '$run_id' ORDER BY qualifying_markets DESC, qualifying_spend DESC, wallet ASC"}]
-    },
-    {
-      "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
-      "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 13},
-      "id": 2,
-      "options": {"showHeader": true},
-      "title": "Trade activity",
-      "type": "table",
-      "targets": [{"refId": "A", "format": 1, "rawSql": "SELECT window_start_utc, window_end_utc, fill_count, traded_value FROM oracle.trade_activity FINAL WHERE run_id = '$run_id' AND window_start_utc >= toDateTime64('${__from:date:seconds}', 3, 'UTC') AND window_start_utc < toDateTime64('${__to:date:seconds}', 3, 'UTC') ORDER BY window_start_utc"}]
     },
     {
       "datasource": {"type": "grafana-clickhouse-datasource", "uid": "clickhouse-main"},
@@ -82,7 +144,7 @@
           {"matcher": {"id": "byName", "options": "seconds_since_inbound"}, "properties": [{"id": "custom.width", "value": 180}]}
         ]
       },
-      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 22},
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 40},
       "id": 4,
       "options": {"showHeader": true},
       "title": "Qualifying fill drill-down",
