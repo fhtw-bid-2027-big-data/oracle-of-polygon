@@ -72,13 +72,3 @@ Before any notebook ran, MongoDB held all 51 exact frozen lookup records and its
 | Qualifying fill drill-down | 24 fills, five with elapsed time, and 33,232,784 seconds in `seconds_since_inbound` for Augsburg fill `:538` |
 
 All five panels matched their direct ClickHouse query results for the selected run and historical UTC window. Orlando executed all seven code cells in Fatih's notebook from the repository root in Python 3.11.15 against the same stack. The MongoDB aggregation, six ClickHouse reconciliations, and calibration plot passed. The notebook's upserts kept the same 51 cached records. After the rehearsal, the default Compose project resumed on its original volumes and produced the same 7,590 clean fills from 15,180 Kafka rows. [Results notebook](../notebooks/03_results_serving_fatih.ipynb) · [Grafana dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon)
-
-## Original handoff messages
-
-**Peyman**
-
-> Please read `datasets/demo/demo-2026-12-03-soccer` using the README's Spark verification command. The run has 25 verified markets, 7,590 taker fills and 7,224 history rows. Both Kafka publishes returned 7,590 acknowledgements and both replay reads yielded 7,590 clean fills. Confirm the FC Augsburg winner and fill ending `:538` documented in Orlando's checklist. I measured 25 of 25 timely Yes prices from history and 17 of 25 from trades. Confirm the two analyses and send Fatih the run-scoped `wallet_shortlist.csv` with its row count. Please send me the completed result counts and the Spark-to-ClickHouse write command once you have tested it with Fatih.
-
-**Fatih**
-
-> Please try one Polygon lookup for the observed wallet `0x70889280ab106f3e298cb0f6cff634a95dad0086` from `demo-2026-12-03-soccer` and report its status. Once Peyman sends the shortlist, return one `wallet_enrichment.jsonl` row per requested wallet for that run, with counts by status. Please also send ClickHouse DDL and Grafana provisioning paths, MongoDB service settings and environment variable names, and the tested `pymongo` version. Verify the one-run dashboard counts with Peyman and me.

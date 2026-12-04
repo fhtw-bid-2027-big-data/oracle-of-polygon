@@ -96,8 +96,6 @@ The local check used Spark 3.5.1, Kafka 3.9.0 and ClickHouse 24.8.14.39. The fro
 
 All 13 qualifying wallets survived the enrichment join. Three have a verified lookup, including the separate Augsburg sample, and five qualifying fills have elapsed time from a prior observed transfer. The crowd had 17 correct predictions out of 24 and one tie. Orlando confirmed these logical results in the automated serving rehearsal. [Rehearsal results](orlando.md#verified-results)
 
-**Handoff for Peyman.** The seven-field enrichment schema is unchanged. `wallet_enrichment.jsonl` has 50 successful shortlist lookups and one additional Augsburg lookup. Use the existing run-scoped left joins. The qualifying drill-down for `:538` still has `seconds_since_inbound = 33232784`.
-
 ## 10-minute crowd-first walkthrough
 
 Before the clock starts, run the following from the repository root. Check that `demo-load` exited with code 0 and its log reports 7,590 clean fills and six result tables. Open the dashboard, the sources and Spark notebooks, and Fatih's results notebook. Set the dashboard to `demo-2026-12-03-soccer` and **21 November 2026 15:00 UTC to 30 November 2026 21:00 UTC** so the first activity bucket stays visible. Use `GF_USER` and `GF_PASSWORD` from the local environment to sign in. [Dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) · [Kafka UI](http://localhost:8080/) · [Sources notebook](../notebooks/01_sources_orlando.ipynb) · [Spark notebook](../notebooks/02_spark_analytics_peyman.ipynb) · [Results notebook](../notebooks/03_results_serving_fatih.ipynb)
@@ -126,19 +124,3 @@ python -m notebook notebooks/03_results_serving_fatih.ipynb
 If Grafana is unavailable during the talk, show the saved results notebook output for the summary, calibration and Augsburg evidence. If Kafka UI is unavailable, show the replay count in `docker compose logs --tail 20 demo-load` and the saved Spark output. Once images, the loader and the Grafana plugin are staged, use `docker compose up -d --no-build --pull never --wait` to avoid pulls during an offline rehearsal. [Manual recovery](#manual-recovery-and-diagnostics)
 
 In the recorded cross-run on Orlando's demo laptop, the loader seeded 51 lookups on fresh volumes, all seven notebook code cells passed, and the five panels at the time matched their ClickHouse queries. The activity and outcomes charts matched the frozen run and rendered on the local Compose stack. Recheck them on the demo laptop. [Cross-run record](orlando.md#final-dashboard-and-notebook-cross-run)
-
-## Prompts to paste into your agent in order
-
-**1. Prototype the enrichment and serving tables in parallel**
-
-> Read AGENTS.md, IMPLEMENTATION.md and docs/fatih.md. Implement my Polygon adapter using Etherscan V2 on chain 137 and the team's historically appropriate collateral selection. Validate one real sample if a key and wallet list are available. Cache in MongoDB and distinguish a verified transfer, an exhausted search, an incomplete search and an API error. Use environment-based credentials. Implement ClickHouse DDL against Peyman's fixture rows and give Orlando the required Compose and dependency changes. State what was tested with real data.
-
-**2. Shortlist and dashboard handoff**
-
-> Consume Peyman's supplied wallet shortlist for a specified run. Export the enrichment evidence and one normalized row per wallet under the tracked demo snapshot. Verify coverage, repeated lookup behavior and no secret leakage. Provision the Grafana panels for wallet ranking, trade evidence/volume and crowd calibration against ClickHouse. Coordinate the sink with Peyman. Return the file paths, counts, field examples and SQL checks for each handoff.
-
-**3. Prepare the Friday demonstration**
-
-> Use the final frozen data on Orlando's laptop. Compare dashboard totals and bins with Peyman's notebook, set the correct historical time range and confirm a replay preserves logical counts. Write my executable results notebook and concise runbook with actual versions, source coverage, the five Vs and four layers. Produce a short demo sequence for both an interesting wallet example and a crowd-led presentation. Mark any unverified dependency or missing evidence.
-
-**Message to relay:** “Peyman, here is [run ID, commit/path]. Of [N] requested wallets, [A] matched, [B] had no qualifying transfer and [C] were incomplete or failed. Please confirm the left join preserves [wallet count]. Orlando, the dashboard and notebook should show [result counts] for the same snapshot.”

@@ -4,9 +4,9 @@
 
 | Owner | Implementation | Start here |
 |---|---|---|
-| Orlando | Polymarket sources, snapshot, Kafka replay, shared runtime | [Checklist and prompts](docs/orlando.md) |
-| Peyman | Spark ingestion, quality checks, wallet ranking and crowd calibration | [Checklist and prompts](docs/peyman.md) |
-| Fatih | Polygon enrichment, MongoDB cache, ClickHouse, Grafana and demo walkthrough | [Checklist and prompts](docs/fatih.md) |
+| Orlando | Polymarket sources, snapshot, Kafka replay, shared runtime | [Checklist](docs/orlando.md) |
+| Peyman | Spark ingestion, quality checks, wallet ranking and crowd calibration | [Checklist](docs/peyman.md) |
+| Fatih | Polygon enrichment, MongoDB cache, ClickHouse, Grafana and demo walkthrough | [Checklist](docs/fatih.md) |
 
 ## Demo runtime
 
