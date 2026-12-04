@@ -11,7 +11,7 @@ Read [the data exchange schedule](../IMPLEMENTATION.md) and [shared agent instru
 - [x] **Shortlist handoff.** All 50 shortlisted wallets returned `ok`. The earliest observed transfer used pUSD for 32, USDC.e for 16 and USDC for 2. The tracked file also includes the separately verified FC Augsburg wallet for fill `:538`. The exported 51 rows allow offline replay. Live requests use the pUSD-aware cache definition, reuse verified transfers and retry previous empty or unsuccessful lookups. A mocked HTTP 429 exercised the CLI and verified that MongoDB and JSONL receive only a fixed error code. [Enrichment and source metadata](../datasets/demo/demo-2026-12-03-soccer/manifest.json) · [pUSD contract](https://docs.polymarket.com/resources/contracts)
 - [x] **Grafana.** The dashboard opens `demo-2026-12-03-soccer` over 21 November 15:00 UTC to 30 November 21:00 UTC at `/d/oracle-polygon/oracle-of-polygon`. The top panels show majority accuracy and crowd calibration. The range includes the one-fill opening bucket. The serving rehearsal verified overridden ClickHouse credentials on Grafana 11.2.0, with settings supplied by Compose. [Provisioning](../grafana/provisioning) · [Compose](../docker-compose.yml)
 - [x] **Integrated serving.** Fresh and repeated startup on Orlando's demo laptop matched all six ClickHouse result digests and all four Grafana panel responses. The precision migration also passed in the automatic startup path. [Rehearsal record](orlando.md#integrated-rehearsal)
-- [x] **Results notebook and walkthrough.** The executed notebook seeds and aggregates all 51 frozen lookups in MongoDB, reconciles the six ClickHouse result sets and saves the crowd calibration plot. It connects the four layers and five Vs to the run. The timed walkthrough starts with crowd calibration because this run has zero repeated wallets. [Results notebook](../polygon/fatih.ipynb) · [Walkthrough](#10-minute-crowd-first-walkthrough)
+- [x] **Results notebook and walkthrough.** The executed notebook seeds and aggregates all 51 frozen lookups in MongoDB, reconciles the six ClickHouse result sets and saves the crowd calibration plot. It connects the four layers and five Vs to the run. The timed walkthrough starts with crowd calibration because this run has zero repeated wallets. [Results notebook](../notebooks/03_results_serving_fatih.ipynb) · [Walkthrough](#10-minute-crowd-first-walkthrough)
 
 ### Spark fixture expectations for ClickHouse
 
@@ -48,7 +48,7 @@ docker compose exec -T clickhouse sh -c \
   < clickhouse/migrations/001_enrichment_precision.sql
 ```
 
-Export the six frames from Peyman's soccer notebook or the equivalent checkpointed Spark run. Use UTC with six fractional digits, and let Spark serialize elapsed seconds as a JSON number. Write the exports to ignored `data/` storage. [Soccer notebook](../spark/peyman-soccer.ipynb) · [Kafka replay setup](../README.md#replay-and-compare-both-analyses)
+Export the six frames from Peyman's soccer notebook or the equivalent checkpointed Spark run. Use UTC with six fractional digits, and let Spark serialize elapsed seconds as a JSON number. Write the exports to ignored `data/` storage. [Soccer notebook](../notebooks/02_spark_analytics_peyman.ipynb) · [Kafka replay setup](../README.md#replay-and-compare-both-analyses)
 
 ```python
 frames = {
@@ -85,7 +85,7 @@ All 13 qualifying wallets survived the enrichment join. Three have a verified lo
 
 ## 10-minute crowd-first walkthrough
 
-Before the clock starts, run the following from the repository root. Check that `demo-load` exited with code 0 and its log reports 7,590 clean fills and six result tables. Open the dashboard, the sources and Spark notebooks, and Fatih's results notebook. Set the dashboard to `demo-2026-12-03-soccer` and **21 November 2026 15:00 UTC to 30 November 2026 21:00 UTC** so the first activity bucket stays visible. Use `GF_USER` and `GF_PASSWORD` from the local environment to sign in. [Dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) · [Kafka UI](http://localhost:8080/) · [Sources notebook](../ingest/orlando.ipynb) · [Spark notebook](../spark/peyman-soccer.ipynb) · [Results notebook](../polygon/fatih.ipynb)
+Before the clock starts, run the following from the repository root. Check that `demo-load` exited with code 0 and its log reports 7,590 clean fills and six result tables. Open the dashboard, the sources and Spark notebooks, and Fatih's results notebook. Set the dashboard to `demo-2026-12-03-soccer` and **21 November 2026 15:00 UTC to 30 November 2026 21:00 UTC** so the first activity bucket stays visible. Use `GF_USER` and `GF_PASSWORD` from the local environment to sign in. [Dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) · [Kafka UI](http://localhost:8080/) · [Sources notebook](../notebooks/01_sources_orlando.ipynb) · [Spark notebook](../notebooks/02_spark_analytics_peyman.ipynb) · [Results notebook](../notebooks/03_results_serving_fatih.ipynb)
 
 ```sh
 docker compose up -d --build --wait
@@ -97,7 +97,7 @@ For notebook execution, activate the project Python environment and run the comm
 
 ```sh
 python -m pip install -r polygon/requirements-fatih.txt clickhouse-connect pandas matplotlib notebook
-python -m notebook polygon/fatih.ipynb
+python -m notebook notebooks/03_results_serving_fatih.ipynb
 ```
 
 | Time | Speaker and screen | What to show |

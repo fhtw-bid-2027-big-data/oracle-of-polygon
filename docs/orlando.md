@@ -1,6 +1,6 @@
 # Orlando | Polymarket ingestion and demo laptop
 
-Orlando owns the Polymarket adapters, tracked input snapshots, Kafka replay, shared runtime files and sources notebook. [Implementation plan](../IMPLEMENTATION.md) · [Producer contract](orlando-producer.md) · [Run instructions](../README.md) · [Sources notebook](../ingest/orlando.ipynb)
+Orlando owns the Polymarket adapters, tracked input snapshots, Kafka replay, shared runtime files and sources notebook. [Implementation plan](../IMPLEMENTATION.md) · [Producer contract](orlando-producer.md) · [Run instructions](../README.md) · [Sources notebook](../notebooks/01_sources_orlando.ipynb)
 
 ## Status
 
@@ -11,9 +11,9 @@ Orlando owns the Polymarket adapters, tracked input snapshots, Kafka replay, sha
 - [x] **Spark file check.** The 25 markets and 7,590 fills passed with zero rejected market or trade rows. There were 24 qualifying fills from 13 wallets, with zero wallets qualifying across two markets. The crowd was correct for 17 of 24 majority predictions (70.8%), with one tie. [Spark verification command](../README.md)
 - [x] **Kafka publish and retention.** Replay verifies manifest hashes and counts, configures `LogAppendTime`, sends the original payload, and reads back acknowledged offsets. On the demo broker, all 10 fixture records older than seven days remained readable after a retention check and broker restart. The `CreateTime` control retained zero. [Replay tool](../ingest/replay.py) · [Run instructions](../README.md)
 - [x] **Shared-transaction diagnostic.** Two live reads of the feed including maker rows returned the same two maker fills for transaction `0x56c89c25715052e9b7658a8ff58c1803ad6de43d39b0aed0d5371d598f89a9ed`. Source ordinals 14 and 16 preserved distinct wallets, prices and sizes. The diagnostic topic retained both records for each of two publishes. The production taker-only cohort contained zero shared-hash pairs. [Identity contract](orlando-producer.md#2-collect-fills-and-assign-replay-ids)
-- [x] **Sources notebook.** Executed the checksum, pagination, join and cutoff checks for both corrected snapshots. [Notebook](../ingest/orlando.ipynb)
+- [x] **Sources notebook.** Executed the checksum, pagination, join and cutoff checks for both corrected snapshots. [Notebook](../notebooks/01_sources_orlando.ipynb)
 - [x] **Real Kafka check.** The frozen file read, first Kafka read, checkpoint restart after broker recreation, and second publish produced the same ranking, evidence, calibration and activity rows. Each publish acknowledged and reread 7,590 records. The Kafka log persisted through container recreation, and the final Spark read reduced 15,180 raw rows to 7,590 clean fills. [Run instructions](../README.md)
-- [x] **Peer handoff.** Peyman's soccer notebook confirms the real join and both analyses. The tracked shortlist has 50 wallets, and Fatih's enrichment covers all 50 plus the separate Augsburg sample. ClickHouse schema and Grafana provisioning are on `main`. [Soccer notebook](../spark/peyman-soccer.ipynb) · [Serving setup](fatih.md#serve-the-soccer-snapshot)
+- [x] **Peer handoff.** Peyman's soccer notebook confirms the real join and both analyses. The tracked shortlist has 50 wallets, and Fatih's enrichment covers all 50 plus the separate Augsburg sample. ClickHouse schema and Grafana provisioning are on `main`. [Soccer notebook](../notebooks/02_spark_analytics_peyman.ipynb) · [Serving setup](fatih.md#serve-the-soccer-snapshot)
 - [x] **Integrated rehearsal.** Recorded the verified revision and run ID. Two Kafka-to-Spark replays and ClickHouse loads served identical results through Grafana. [Rehearsal record](#integrated-rehearsal)
 
 The original `demo-2026-12-03` export remains available for provenance. Spark rejected its conflicting market rows. Use the soccer run for the walkthrough and lead with crowd calibration because the repeated-wallet count is zero. [Original candidate manifest](../datasets/demo/demo-2026-12-03/manifest.json)
@@ -55,7 +55,7 @@ The rehearsal topic `trades-orlando-rehearsal-20261204` acknowledged and reread 
 | Crowd summary | 1 |
 | Hourly trade activity | 111 |
 
-All four [Grafana panels](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) matched their ClickHouse queries for this run over **21 November 15:00 UTC through 30 November 21:00 UTC**. The first hourly bucket includes one fill. Activity sums to 7,590 fills and 1,164,572.34 in observed traded value. Crowd calibration covers all 25 markets, with bin counts of 3, 13, 6, 2 and 1. The notebook and ClickHouse summary show 17 correct majority predictions out of 24, with one tie. No wallet qualified in multiple markets. Three of the 13 ranked wallets have verified lookups, and five qualifying fills have elapsed time from a prior observed inbound transfer. Augsburg fill `:538` has 33,232,784 elapsed seconds in ClickHouse. [Soccer notebook](../spark/peyman-soccer.ipynb)
+All four [Grafana panels](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) matched their ClickHouse queries for this run over **21 November 15:00 UTC through 30 November 21:00 UTC**. The first hourly bucket includes one fill. Activity sums to 7,590 fills and 1,164,572.34 in observed traded value. Crowd calibration covers all 25 markets, with bin counts of 3, 13, 6, 2 and 1. The notebook and ClickHouse summary show 17 correct majority predictions out of 24, with one tie. No wallet qualified in multiple markets. Three of the 13 ranked wallets have verified lookups, and five qualifying fills have elapsed time from a prior observed inbound transfer. Augsburg fill `:538` has 33,232,784 elapsed seconds in ClickHouse. [Soccer notebook](../notebooks/02_spark_analytics_peyman.ipynb)
 
 ### Final dashboard and notebook cross-run
 
@@ -71,7 +71,7 @@ Before any notebook ran, MongoDB held all 51 exact frozen lookup records and its
 | Trade activity | 111 hourly windows totaling 7,590 fills |
 | Qualifying fill drill-down | 24 fills, five with elapsed time, and 33,232,784 seconds in `seconds_since_inbound` for Augsburg fill `:538` |
 
-All five panels matched their direct ClickHouse query results for the selected run and historical UTC window. Orlando executed all seven code cells in Fatih's notebook from the repository root in Python 3.11.15 against the same stack. The MongoDB aggregation, six ClickHouse reconciliations, and calibration plot passed. The notebook's upserts kept the same 51 cached records. After the rehearsal, the default Compose project resumed on its original volumes and produced the same 7,590 clean fills from 15,180 Kafka rows. [Results notebook](../polygon/fatih.ipynb) · [Grafana dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon)
+All five panels matched their direct ClickHouse query results for the selected run and historical UTC window. Orlando executed all seven code cells in Fatih's notebook from the repository root in Python 3.11.15 against the same stack. The MongoDB aggregation, six ClickHouse reconciliations, and calibration plot passed. The notebook's upserts kept the same 51 cached records. After the rehearsal, the default Compose project resumed on its original volumes and produced the same 7,590 clean fills from 15,180 Kafka rows. [Results notebook](../notebooks/03_results_serving_fatih.ipynb) · [Grafana dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon)
 
 ## Original handoff messages
 

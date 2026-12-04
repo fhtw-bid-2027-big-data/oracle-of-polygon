@@ -1,6 +1,6 @@
 # Oracle of Polygon
 
-The bounded Polymarket input is [demo-2026-12-03-soccer](datasets/demo/demo-2026-12-03-soccer/manifest.json). It contains 25 resolved soccer markets, 7,590 taker fills and 7,224 Yes-token history rows. The [sources notebook](ingest/orlando.ipynb) verifies the delivered files and documents the collection criteria. [Five-market integration sample](datasets/demo/demo-2026-12-03-verified/manifest.json)
+The bounded Polymarket input is [demo-2026-12-03-soccer](datasets/demo/demo-2026-12-03-soccer/manifest.json). It contains 25 resolved soccer markets, 7,590 taker fills and 7,224 Yes-token history rows. The [sources notebook](notebooks/01_sources_orlando.ipynb) verifies the delivered files and documents the collection criteria. [Five-market integration sample](datasets/demo/demo-2026-12-03-verified/manifest.json)
 
 ## Start the demo
 
