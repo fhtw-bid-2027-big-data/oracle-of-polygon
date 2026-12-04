@@ -1,5 +1,6 @@
-"""Replay the frozen demo through Kafka and load its Spark results into ClickHouse."""
+"""Replay a frozen demo snapshot through Kafka and load its Spark results into ClickHouse."""
 
+import argparse
 from collections import Counter
 import hashlib
 import json
@@ -23,8 +24,7 @@ from spark.kafka_replay import materialize_kafka_trades
 from spark.snapshot import load_snapshot
 
 
-SNAPSHOT = Path("datasets/demo/demo-2026-12-03-soccer")
-TOPIC = f"trades-{SNAPSHOT.name}"
+DEFAULT_SNAPSHOT = Path("datasets/demo/demo-2026-12-03-soccer")
 JSON_OPTIONS = {
     "timestampFormat": "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
     "ignoreNullFields": "false",
@@ -70,10 +70,10 @@ def seed_mongo(snapshot, manifest):
         cache.close()
 
 
-def spark_results(spark, manifest, bootstrap, work_dir):
+def spark_results(spark, snapshot, manifest, bootstrap, topic, work_dir):
     run_id = manifest["run_id"]
-    _, rules, raw_markets, _, history, raw_lookups = load_snapshot(spark, SNAPSHOT)
-    raw = materialize_kafka_trades(spark, bootstrap, TOPIC, run_id, work_dir).cache()
+    _, rules, raw_markets, _, history, raw_lookups = load_snapshot(spark, snapshot)
+    raw = materialize_kafka_trades(spark, bootstrap, topic, run_id, work_dir).cache()
     markets, bad_markets, _ = prepare_markets(raw_markets, run_id, rules, with_quality=True)
     markets = markets.cache()
     clean, bad_trades, _ = prepare_trades(raw, markets, run_id)
@@ -171,11 +171,19 @@ def load_clickhouse(session, run_id, results):
 
 
 def main():
-    manifest = json.loads((SNAPSHOT / "manifest.json").read_bytes())
-    verify_inputs(SNAPSHOT, manifest)
-    seed_mongo(SNAPSHOT, manifest)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path, nargs="?", default=DEFAULT_SNAPSHOT)
+    snapshot = parser.parse_args().snapshot
+    manifest = json.loads((snapshot / "manifest.json").read_bytes())
+    verify_inputs(snapshot, manifest)
+    if "wallet_enrichment.jsonl" in manifest["files"]:
+        seed_mongo(snapshot, manifest)
+    else:
+        print(f"{manifest['run_id']}: no frozen Polygon lookups; enrichment remains null", flush=True)
+
+    topic = f"trades-{manifest['run_id']}"
     bootstrap = os.environ["KAFKA_BOOTSTRAP"]
-    subprocess.run([sys.executable, "-m", "ingest.replay", str(SNAPSHOT), "--topic", TOPIC], check=True)
+    subprocess.run([sys.executable, "-m", "ingest.replay", str(snapshot), "--topic", topic], check=True)
     spark = (
         SparkSession.builder.appName("Oracle of Polygon demo loader")
         .config("spark.ui.enabled", "false")
@@ -188,7 +196,7 @@ def main():
     print(f"Spark {spark.version} with Python {sys.version.split()[0]}", flush=True)
     with tempfile.TemporaryDirectory(prefix="oracle-replay-") as work_dir:
         try:
-            results = spark_results(spark, manifest, bootstrap, Path(work_dir))
+            results = spark_results(spark, snapshot, manifest, bootstrap, topic, Path(work_dir))
         finally:
             spark.stop()
     with requests.Session() as session:

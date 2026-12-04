@@ -18,6 +18,23 @@ When startup finishes, open the [Oracle of Polygon dashboard](http://localhost:3
 
 The dashboard opens the soccer run in its historical UTC window. Start with the crowd summary and the two charts for calibration and outcomes, then use hourly activity to show the match-day surge. [Panel checks](docs/fatih.md#dashboard-panels) · [10-minute walkthrough](docs/fatih.md#10-minute-crowd-first-walkthrough)
 
+### Run the wide soccer demo
+
+Start the stack above, then load the wide snapshot into the same Kafka and ClickHouse services.
+
+```sh
+docker compose run --rm --no-deps demo-load python -m ingest.start_demo datasets/demo/wide-2026-12-04-soccer
+```
+
+The loader uses a separate Kafka topic and ClickHouse run ID for the wide cohort. The wide snapshot has 331 resolved markets, 90,068 taker fills and price history for 330 markets at the cutoff. Its wallet enrichment fields are null because the snapshot ships without Polygon lookups.
+
+| Demo | Grafana | Notebook walkthrough |
+| --- | --- | --- |
+| Original soccer run | [Original dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon?var-run_id=demo-2026-12-03-soccer&from=1795273200000&to=1796072400000) | [Sources](notebooks/01_sources_orlando.ipynb) · [Spark analytics](notebooks/02_spark_analytics_peyman.ipynb) · [Serving and results](notebooks/03_results_serving_fatih.ipynb) |
+| Wide soccer run | [Wide dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon?var-run_id=wide-2026-12-04-soccer&from=1795035600000&to=1796187600000) | [Sources](notebooks/wide-2026-12-04-soccer/01_sources.ipynb) · [Spark analytics](notebooks/wide-2026-12-04-soccer/02_spark_analytics.ipynb) · [Serving and results](notebooks/wide-2026-12-04-soccer/03_results_serving.ipynb) |
+
+Run the wide notebooks in order. The Spark notebook exports the six result tables to `data/spark/wide-2026-12-04-soccer/results/`. The serving notebook compares those files with ClickHouse and uses Matplotlib for its charts. Install it in the notebook environment with `python -m pip install matplotlib` if needed.
+
 ## Set up a local development runtime
 
 Use Python 3.11, Java 17 and Spark 3.5.1 with Scala 2.12. Run the commands from the repository root.
