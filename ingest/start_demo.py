@@ -1,5 +1,6 @@
 """Replay the frozen demo through Kafka and load its Spark results into ClickHouse."""
 
+from collections import Counter
 import hashlib
 import json
 import os
@@ -12,6 +13,8 @@ import requests
 from pyspark.sql import SparkSession, functions as F
 
 from ingest.replay import TRADE_PART
+from polygon.cache import EnrichmentCache, LOOKUP_DEFINITION
+from polygon.etherscan import CHAIN_ID, normalize_wallet
 from spark.analytics import (
     crowd_calibration, enrich_fills, prepare_enrichment, prepare_markets, prepare_trades,
     trade_activity, wallet_ranking,
@@ -35,6 +38,36 @@ def verify_inputs(snapshot, manifest):
         with (snapshot / name).open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != metadata["sha256"]:
                 raise ValueError(f"SHA-256 mismatch for {snapshot / name}")
+
+
+def seed_mongo(snapshot, manifest):
+    name = "wallet_enrichment.jsonl"
+    run_id = manifest["run_id"]
+    definition = manifest["wallet_enrichment"]["lookup_definition"]
+    rows = [json.loads(line) for line in (snapshot / name).read_bytes().splitlines()]
+    wallets = {normalize_wallet(row["wallet"]) for row in rows}
+    if definition != LOOKUP_DEFINITION or len(wallets) != len(rows) or len(rows) != manifest["files"][name]["rows"]:
+        raise ValueError("Frozen MongoDB lookups do not match the manifest or cache identity")
+    if any(row["run_id"] != run_id or row["chain_id"] != CHAIN_ID for row in rows):
+        raise ValueError("Frozen MongoDB lookups do not match the demo run and chain")
+
+    cache = EnrichmentCache()
+    try:
+        for row in rows:
+            cache.put(row)
+        groups = cache.collection.aggregate([
+            {"$match": {
+                "run_id": run_id, "chain_id": CHAIN_ID, "lookup_definition": definition,
+                "wallet": {"$in": sorted(wallets)},
+            }},
+            {"$group": {"_id": "$lookup_status", "count": {"$sum": 1}}},
+        ])
+        statuses = {group["_id"]: group["count"] for group in groups}
+        if statuses != Counter(row["lookup_status"] for row in rows):
+            raise RuntimeError(f"MongoDB lookup statuses for {run_id} do not match the frozen input")
+        print(json.dumps({"run_id": run_id, "mongo_rows": len(wallets), "mongo_lookup_statuses": statuses}), flush=True)
+    finally:
+        cache.close()
 
 
 def spark_results(spark, manifest, bootstrap, work_dir):
@@ -140,6 +173,7 @@ def load_clickhouse(session, run_id, results):
 def main():
     manifest = json.loads((SNAPSHOT / "manifest.json").read_bytes())
     verify_inputs(SNAPSHOT, manifest)
+    seed_mongo(SNAPSHOT, manifest)
     bootstrap = os.environ["KAFKA_BOOTSTRAP"]
     subprocess.run([sys.executable, "-m", "ingest.replay", str(SNAPSHOT), "--topic", TOPIC], check=True)
     spark = (

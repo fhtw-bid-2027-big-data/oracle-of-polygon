@@ -38,5 +38,7 @@ RUN set -eu; \
     done; \
     rm -rf /tmp/ivy /tmp/ivysettings.xml /tmp/verify.py
 
+RUN python -m pip install --no-cache-dir 'pymongo==4.15.5'
+
 WORKDIR /project
 CMD ["python", "-m", "ingest.start_demo"]

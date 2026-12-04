@@ -134,15 +134,20 @@ services:
       CH_PORT: "8123"
       CH_USER: ${CH_USER:-oop}
       CH_PASSWORD: ${CH_PASSWORD:-change_me}
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-oracle}
     volumes:
       - ./ingest:/project/ingest:ro
       - ./spark:/project/spark:ro
       - ./datasets:/project/datasets:ro
       - ./clickhouse:/project/clickhouse:ro
+      - ./polygon:/project/polygon:ro
     depends_on:
       kafka:
         condition: service_healthy
       clickhouse:
+        condition: service_healthy
+      mongo:
         condition: service_healthy
 
   # --- Grafana (Dashboards, liest ClickHouse) -----------------------------
