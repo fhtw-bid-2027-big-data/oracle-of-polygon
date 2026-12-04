@@ -36,7 +36,7 @@ Run Compose from the repository root.
 docker compose up -d --build --wait
 ```
 
-The `demo-load` service verifies input hashes, publishes to `trades-demo-2026-12-03-soccer`, and uses Spark to compute the six serving tables. It creates missing tables, applies the precision migration if needed, and checks logical row counts before Grafana starts. Root Compose provides the same ClickHouse credentials to the server and Grafana. [Manual replay checks](../README.md#replay-and-compare-both-analyses)
+The `demo-load` service verifies input hashes, seeds MongoDB with the tracked Polygon lookups, and aggregates the cached statuses for the run. It publishes to `trades-demo-2026-12-03-soccer`, uses Spark to compute six serving tables, and checks their logical row counts before Grafana starts. The loader creates missing ClickHouse tables and applies the precision migration if needed. Root Compose provides the same ClickHouse credentials to the server and Grafana. [Manual replay checks](../README.md#replay-and-compare-both-analyses)
 
 Each startup replay can add another copy to Kafka. Spark deduplicates by the frozen record ID, and the dashboard queries use ClickHouse `FINAL` with the selected `run_id`. Inspect the loader's result with `docker compose logs demo-load`.
 
@@ -56,6 +56,22 @@ The rehearsal topic `trades-orlando-rehearsal-20261204` acknowledged and reread 
 | Hourly trade activity | 111 |
 
 All four [Grafana panels](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) matched their ClickHouse queries for this run over **21 November 15:00 UTC through 30 November 21:00 UTC**. The first hourly bucket includes one fill. Activity sums to 7,590 fills and 1,164,572.34 in observed traded value. Crowd calibration covers all 25 markets, with bin counts of 3, 13, 6, 2 and 1. The notebook and ClickHouse summary show 17 correct majority predictions out of 24, with one tie. No wallet qualified in multiple markets. Three of the 13 ranked wallets have verified lookups, and five qualifying fills have elapsed time from a prior observed inbound transfer. Augsburg fill `:538` has 33,232,784 elapsed seconds in ClickHouse. [Soccer notebook](../spark/peyman-soccer.ipynb)
+
+### Final dashboard and notebook cross-run
+
+`git pull --ff-only origin main` found no newer remote revision. The demo laptop already had the final dashboard and notebook at `14cec41924aa503e9a20efe99454704adfc55ec1`. On that checkout with the MongoDB loader changes, `docker compose up -d --build --wait` ran once on fresh volumes for `demo-2026-12-03-soccer` using the regular service ports.
+
+Before any notebook ran, MongoDB held all 51 exact frozen lookup records and its aggregation returned 51 `ok` statuses. The breakdown was 32 pUSD, 17 USDC.e and 2 USDC, including the separate Augsburg sample. Kafka acknowledged and reread 7,590 records. Spark retained all 7,590 clean fills, and all six ClickHouse result checksums matched the earlier rehearsal.
+
+| Grafana panel | Verified result |
+|---|---|
+| Crowd summary | 17 of 24 correct (70.8%), one tie, 25 of 25 markets observed, zero missing or stale |
+| Crowd calibration | Five bins with counts 3, 13, 6, 2 and 1. Mean prices and actual Yes rates match the underlying observations. |
+| Repeated winner purchases | 13 ranked wallets and zero repeated qualifiers |
+| Trade activity | 111 hourly windows totaling 7,590 fills |
+| Qualifying fill drill-down | 24 fills, five with elapsed time, and 33,232,784 seconds in `seconds_since_inbound` for Augsburg fill `:538` |
+
+All five panels matched their direct ClickHouse query results for the selected run and historical UTC window. Orlando executed all seven code cells in Fatih's notebook from the repository root in Python 3.11.15 against the same stack. The MongoDB aggregation, six ClickHouse reconciliations, and calibration plot passed. The notebook's upserts kept the same 51 cached records. After the rehearsal, the default Compose project resumed on its original volumes and produced the same 7,590 clean fills from 15,180 Kafka rows. [Results notebook](../polygon/fatih.ipynb) · [Grafana dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon)
 
 ## Original handoff messages
 

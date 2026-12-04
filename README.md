@@ -10,7 +10,7 @@ Run Compose from the repository root.
 docker compose up -d --build --wait
 ```
 
-Compose starts Kafka, Spark, MongoDB and ClickHouse, then replays the frozen soccer run and loads the Spark results before starting Grafana. The first launch builds the loader and downloads its dependencies. The replay uses the tracked snapshot and Polygon lookups.
+Compose starts Kafka, Spark, MongoDB and ClickHouse. The loader seeds MongoDB with the tracked Polygon lookups, replays the frozen soccer run, and loads the Spark results before Grafana starts. The first launch builds the loader and downloads its dependencies.
 
 When startup finishes, open the [Oracle of Polygon dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon). The one-shot `demo-load` container exits with code 0 after loading the six result tables. Use `docker compose logs demo-load` to see the clean fill count and table counts. Grafana reads `GF_USER` and `GF_PASSWORD` from the local Compose environment. [Environment template](.env.example) · [Rehearsal record](docs/orlando.md#integrated-rehearsal)
 

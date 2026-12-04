@@ -36,7 +36,7 @@ Start the demo from the repository root.
 docker compose up -d --build --wait
 ```
 
-The loader uses the tracked soccer snapshot and Polygon lookups, replays the trades through Kafka and Spark, and loads all six ClickHouse tables before Grafana starts. Compose passes the same `CH_USER` and `CH_PASSWORD` to ClickHouse, the loader and Grafana. Open the dashboard and inspect the startup record with `docker compose logs demo-load`. [Dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) · [Setup](../README.md) · [Loader](../ingest/start_demo.py)
+The loader seeds MongoDB with the 51 tracked Polygon lookups, replays the soccer trades through Kafka and Spark, and loads all six ClickHouse tables before Grafana starts. Compose passes the same `CH_USER` and `CH_PASSWORD` to ClickHouse, the loader and Grafana. Open the dashboard and inspect the lookup status counts and replay record with `docker compose logs demo-load`. [Dashboard](http://localhost:3000/d/oracle-polygon/oracle-of-polygon) · [Setup](../README.md) · [Loader](../ingest/start_demo.py)
 
 ### Manual recovery and diagnostics
 
@@ -110,7 +110,7 @@ python -m notebook polygon/fatih.ipynb
 
 If Grafana is unavailable during the talk, show the saved results notebook output for the summary, calibration and Augsburg evidence. If Kafka UI is unavailable, show the replay count in `docker compose logs --tail 20 demo-load` and the saved Spark output. Once images, the loader and the Grafana plugin are staged, use `docker compose up -d --no-build --pull never --wait` to avoid pulls during an offline rehearsal. [Manual recovery](#manual-recovery-and-diagnostics)
 
-The notebook seeded 51 rows into a fresh MongoDB instance, and all five updated Grafana panels returned the expected values on the local Compose stack. The original automated replay ran on Orlando's demo laptop. Recheck the new notebook and dashboard there before presenting. [Rehearsal record](orlando.md#integrated-rehearsal)
+The final cross-run on Orlando's demo laptop passed. The loader seeded 51 lookups on fresh volumes before the notebook ran, all seven notebook code cells passed, and all five updated Grafana panels matched their ClickHouse queries. [Cross-run record](orlando.md#final-dashboard-and-notebook-cross-run)
 
 ## Prompts to paste into your agent in order
 

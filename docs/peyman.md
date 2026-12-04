@@ -19,7 +19,7 @@ Read [the rules and schedule](../IMPLEMENTATION.md) and [shared agent instructio
 - [x] **Final enrichment.** Matched all 50 requested wallets, with zero empty, incomplete, failed or missing lookups. The separate Augsburg sample brought the enrichment file to 51 rows. The joins preserved all 13 ranked wallets and 24 qualifying fills. Three ranked wallets have verified lookups, and five qualifying fills show elapsed time, including 33,232,784 seconds for `:538`. [Soccer notebook](../spark/peyman-soccer.ipynb) · [Enrichment handoff](fatih.md#serve-the-soccer-snapshot)
 - [x] **Final replay.** Both loads served 13 ranked wallets, 24 qualifying fills, 25 crowd observations, 5 bins, 1 summary and 111 activity windows. Evidence spend matched the ranking, and bin counts summed to 25 observed markets. The crowd had 17 correct predictions out of 24, with one tie. Zero wallets qualified in multiple markets. [Soccer findings](../spark/peyman-soccer.ipynb) · [Verified rehearsal results](orlando.md#verified-results)
 
-Before presenting, recheck Fatih's latest results notebook and five-panel dashboard on Orlando's demo laptop. They passed on the local Compose stack. The integrated rehearsal verified the earlier dashboard. [Demo walkthrough](fatih.md#10-minute-crowd-first-walkthrough)
+Fatih's results notebook and all five Grafana panels passed on Orlando's demo laptop against a clean Compose replay. [Cross-run record](orlando.md#final-dashboard-and-notebook-cross-run) · [Demo walkthrough](fatih.md#10-minute-crowd-first-walkthrough)
 
 ## Spark review outcomes
 
